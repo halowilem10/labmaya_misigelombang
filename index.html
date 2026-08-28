@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISI GELOMBANG — Lab Maya IPA SMP Kelas VIII</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1418; --bg2:#0c191f; --panel:#0f1e25; --panel2:#12242c;
+  --line:#1d333d; --line2:#2a4653;
+  --ink:#eaf4f5; --muted:#93adb3; --dim:#5e7a82;
+  --cy:#35d8c9; --cy-ink:#062a27; --am:#f5a83c; --am-ink:#2e1c05;
+  --ok:#4fd58b; --bad:#ff7a6b;
+  --disp:'Space Grotesk',sans-serif; --body:'IBM Plex Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+  --r:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;min-height:100vh}
+button{font-family:var(--body);cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px;border-radius:6px}
+::selection{background:var(--cy);color:var(--cy-ink)}
+svg{flex:none}
+
+/* ---------- dasar ---------- */
+.eyebrow{font-family:var(--disp);font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cy)}
+.eyebrow.amber{color:var(--am)}
+h1,h2,h3{font-family:var(--disp);line-height:1.15;letter-spacing:-.01em}
+.page{max-width:1180px;margin:0 auto;padding:26px 30px 70px;animation:pgin .45s ease both}
+@keyframes pgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head h1{font-size:clamp(1.5rem,3vw,2.1rem);margin-top:6px}
+.page-head p.lead{color:var(--muted);max-width:70ch;margin-top:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.panel + .panel{margin-top:16px}
+.panel-title{font-family:var(--disp);font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.hint{color:var(--dim);font-size:.85rem}
+
+/* tombol */
+.btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);
+  font-family:var(--disp);font-weight:700;font-size:.9rem;letter-spacing:.04em;padding:11px 20px;border-radius:10px;
+  transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--cy)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--cy);border-color:var(--cy);color:var(--cy-ink)}
+.btn.primary:hover{background:#4ce7d8}
+.btn.amber{background:var(--am);border-color:var(--am);color:var(--am-ink)}
+.btn.amber:hover{background:#ffb956}
+.btn.ghost{background:transparent}
+.btn.sm{padding:8px 14px;font-size:.8rem}
+.btn.big{padding:15px 30px;font-size:1.05rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.toggle.on{background:var(--cy);color:var(--cy-ink);border-color:var(--cy)}
+.btn.toggle.on.amber{background:var(--am);color:var(--am-ink);border-color:var(--am)}
+
+/* ikon */
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;top:18px;right:18px;z-index:900;display:flex;flex-direction:column;gap:10px;max-width:min(92vw,380px)}
+.toast{display:flex;gap:11px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--cy);
+  border-radius:10px;padding:12px 16px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tin .3s ease both}
+.toast.ok{border-left-color:var(--ok)} .toast.bad{border-left-color:var(--bad)} .toast.amber{border-left-color:var(--am)}
+.toast .ic{margin-top:2px;color:var(--cy)} .toast.ok .ic{color:var(--ok)} .toast.bad .ic{color:var(--bad)} .toast.amber .ic{color:var(--am)}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.toast.out{animation:tout .3s ease both}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+
+/* ---------- modal ---------- */
+#modalWrap{position:fixed;inset:0;z-index:800;display:none;align-items:center;justify-content:center;background:rgba(4,10,13,.78);padding:20px}
+#modalWrap.open{display:flex}
+#modalBox{background:var(--panel);border:1px solid var(--line2);border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;animation:pgin .3s ease both}
+#modalBox .mhead{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+#modalBox .mbody{padding:22px}
+#modalTitle{font-family:var(--disp);font-weight:700;font-size:1.1rem}
+
+/* ---------- landing & identitas ---------- */
+.fullscreen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:hidden}
+.fullscreen.hidden,#pgLanding.hidden,#pgIdent.hidden{display:none}
+#heroCv{position:absolute;inset:0;width:100%;height:100%}
+.hero-inner{position:relative;z-index:2;max-width:1100px;width:100%;padding:40px;display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
+.hero-copy h1{font-size:clamp(2.6rem,6.4vw,4.6rem);font-weight:700;letter-spacing:-.02em}
+.hero-copy h1 span{color:var(--cy)}
+.hero-copy .sub{font-size:clamp(1rem,2vw,1.3rem);color:var(--ink);margin:14px 0 6px;font-weight:600;font-family:var(--disp)}
+.hero-copy .tag{color:var(--muted);margin-bottom:28px;font-style:italic}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.hero-meta{margin-top:34px;display:flex;gap:26px;color:var(--dim);font-size:.8rem;font-family:var(--mono)}
+#pgLanding.dive{animation:dive .85s ease both}
+@keyframes dive{40%{opacity:1;filter:blur(0)}100%{opacity:0;transform:scale(1.55);filter:blur(8px)}}
+.id-card{position:relative;z-index:2;width:min(480px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:34px}
+.id-card h1{font-size:1.5rem;margin:8px 0 4px}
+.id-card p{color:var(--muted);font-size:.9rem;margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-family:var(--disp)}
+.field input,.field textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;color:var(--ink);
+  padding:12px 14px;font-size:1rem;font-family:var(--body)}
+.field input:focus,.field textarea:focus{outline:2px solid var(--cy);outline-offset:1px;border-color:var(--cy)}
+.err{color:var(--bad);font-size:.85rem;margin-top:8px;display:none}
+.err.show{display:block}
+
+/* ---------- shell ---------- */
+#shell{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
+#sidebar{position:sticky;top:0;height:100vh;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;z-index:60}
+.sb-logo{padding:6px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sb-logo .t{font-family:var(--disp);font-weight:700;font-size:1.05rem;letter-spacing:.02em}
+.sb-logo .s{font-size:.72rem;color:var(--dim);font-family:var(--mono);margin-top:2px}
+#navList{flex:1 1 auto;min-height:0;overflow-y:auto}
+.nav-div{height:1px;background:var(--line);margin:10px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;color:var(--muted);
+  padding:10px 12px;border-radius:9px;font-size:.92rem;font-weight:500;text-align:left;transition:background .15s,color .15s;margin-bottom:2px}
+.nav-item:hover{background:var(--panel2);color:var(--ink)}
+.nav-item.active{background:var(--panel2);color:var(--cy);box-shadow:inset 2px 0 0 var(--cy)}
+.nav-item .n{font-family:var(--mono);font-size:.68rem;color:var(--dim);width:16px}
+.nav-item.active .n{color:var(--cy)}
+.sb-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.sb-user{display:flex;gap:10px;align-items:center;padding:0 6px 14px}
+.sb-user .av{width:36px;height:36px;border-radius:50%;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;color:var(--cy)}
+.sb-user .nm{font-weight:600;font-size:.9rem;line-height:1.2}
+.sb-user .cl{font-size:.75rem;color:var(--dim)}
+.prog-lab{font-size:.66rem;letter-spacing:.18em;font-family:var(--disp);font-weight:700;color:var(--dim);text-transform:uppercase;padding:0 6px 6px}
+.bar{height:8px;background:var(--panel);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--cy);width:0%;transition:width .6s ease;border-radius:99px}
+.prog-pct{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.75rem;color:var(--muted);padding:6px 6px 0}
+.xp-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.78rem;color:var(--am);border:1px solid var(--am);
+  border-radius:99px;padding:3px 11px;margin-top:10px}
+
+#mainCol{min-width:0}
+#topbar{position:sticky;top:0;z-index:50;background:rgba(10,20,24,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:0 26px;height:60px}
+#btnMenu{display:none;background:none;border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:8px}
+#topTitle{font-family:var(--disp);font-weight:700;font-size:1rem}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.top-prog{display:flex;align-items:center;gap:10px;min-width:150px}
+.top-prog .bar{width:110px}
+.top-prog span{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+#topXP{font-family:var(--mono);font-size:.78rem;color:var(--am)}
+#btnAudio,#btnFS{position:relative;background:none;border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:8px}
+#btnFS:hover{border-color:var(--cy);color:var(--cy)}
+#audioPop{position:absolute;top:52px;right:0;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:16px;width:250px;display:none;z-index:70;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#audioPop.open{display:block}
+.audio-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:.88rem}
+.sw{position:relative;width:44px;height:24px;background:var(--line);border-radius:99px;border:none;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
+.sw.on{background:var(--cy)} .sw.on::after{left:23px;background:#04201d}
+input[type=range].vol{width:120px;accent-color:var(--cy)}
+#backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+
+/* ---------- sliders & kontrol lab ---------- */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}
+.ctrl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ctrl .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ctrl .lab b{font-family:var(--disp);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ctrl .lab output{font-family:var(--mono);font-size:.9rem;color:var(--cy);font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;background:var(--line);border-radius:99px;outline-offset:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:6px;background:var(--cy);border:2px solid #04201d;cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:6px;background:var(--cy);border:2px solid #04201d;cursor:grab}
+input[type=range].amber::-webkit-slider-thumb{background:var(--am);border-color:#2e1c05}
+input[type=range].amber::-moz-range-thumb{background:var(--am);border-color:#2e1c05}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.readouts{display:flex;flex-wrap:wrap;gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 13px;min-width:104px}
+.ro .k{font-size:.64rem;letter-spacing:.16em;color:var(--dim);font-family:var(--disp);font-weight:700;text-transform:uppercase}
+.ro .v{font-family:var(--mono);font-size:1.05rem;color:var(--cy);font-weight:600}
+.ro.warm .v{color:var(--am)}
+.fb{font-family:var(--mono);font-size:.84rem;color:var(--muted);background:var(--bg2);border:1px dashed var(--line2);border-radius:8px;padding:10px 14px;margin-top:12px;min-height:42px}
+.fb b{color:var(--cy)}
+canvas.sim{display:block;width:100%;background:#0b161c;border:1px solid var(--line);border-radius:10px;touch-action:none}
+.cvwrap{position:relative}
+#tipL{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--am);border-radius:9px;padding:9px 13px;max-width:250px;display:none;z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+#tipL .tt{font-family:var(--disp);font-weight:700;letter-spacing:.12em;font-size:.72rem;color:var(--am)}
+#tipL .td{font-size:.8rem;color:var(--ink)}
+
+/* tabs lab */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{font-family:var(--disp);font-weight:700;font-size:.82rem;letter-spacing:.05em;padding:10px 18px;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--muted)}
+.tab.active{background:var(--cy);color:var(--cy-ink);border-color:var(--cy)}
+.tab.active.l{background:var(--am);color:var(--am-ink);border-color:var(--am)}
+.pane{display:none} .pane.active{display:block;animation:pgin .35s ease both}
+
+/* kartu misi / tujuan */
+.mcard{border:1px solid var(--line);border-left:3px solid var(--cy);border-radius:10px;background:var(--panel2);padding:18px 20px;display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+.mcard .num{font-family:var(--disp);font-weight:700;color:var(--cy);font-size:1.3rem}
+.mcard h3{font-size:1rem;margin-bottom:3px}
+.mcard p{color:var(--muted);font-size:.9rem}
+.mcard .st{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--dim);white-space:nowrap;padding-top:4px}
+.mcard .st.done{color:var(--ok)}
+
+/* ---- panduan ---- */
+.pstep{display:flex;gap:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:16px 18px;margin-bottom:10px;align-items:flex-start}
+.pstep .pn{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line2);color:var(--cy);font-family:var(--disp);font-weight:700}
+.pstep h3{font-size:.98rem;margin-bottom:3px}
+.pstep p{color:var(--muted);font-size:.9rem}
+.kbd{display:inline-block;font-family:var(--mono);font-size:.8rem;background:var(--bg2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:2px 9px;color:var(--ink)}
+.flowchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.flowchips .arr{color:var(--dim);font-family:var(--mono)}
+.plist{margin:8px 0 0 20px;color:var(--muted);font-size:.92rem}
+.plist li{margin-bottom:7px}
+.plist b{color:var(--ink)}
+
+/* ---- pengembang ---- */
+.dev-card{max-width:600px;margin:0 auto;text-align:center;padding:36px 28px}
+.dev-avatar{position:relative;width:200px;height:200px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:3px solid var(--cy);box-shadow:0 0 0 7px rgba(53,216,201,.12)}
+.dev-avatar img{width:100%;height:100%;object-fit:cover;display:block;object-position:center top}
+.dev-fallback{display:none;width:100%;height:100%;background:var(--panel2);color:var(--cy);font-family:var(--disp);font-weight:700;font-size:3.4rem;align-items:center;justify-content:center}
+.dev-avatar.err img{display:none}
+.dev-avatar.err .dev-fallback{display:flex}
+.dev-name{font-family:var(--disp);font-weight:700;font-size:1.45rem;letter-spacing:.02em;margin-top:14px}
+.dev-cred{color:var(--muted);font-family:var(--mono);font-size:.95rem;margin-top:4px}
+.dev-role{color:var(--am);font-weight:700;font-family:var(--disp);letter-spacing:.06em;margin-top:10px;font-size:.92rem}
+.dev-div{width:64px;height:2px;background:var(--line2);margin:18px auto}
+
+/* akordeon materi */
+.acc{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;background:var(--panel)}
+.acc-h{width:100%;display:flex;align-items:center;gap:14px;background:none;border:none;color:var(--ink);padding:17px 20px;text-align:left;font-family:var(--disp);font-weight:700;font-size:1rem}
+.acc-h .ch{margin-left:auto;transition:transform .3s;color:var(--muted)}
+.acc.open .acc-h .ch{transform:rotate(180deg)}
+.acc-b{max-height:0;overflow:hidden;transition:max-height .5s ease}
+.acc.open .acc-b{max-height:1400px}
+.acc-b-in{padding:4px 22px 22px;color:var(--muted);border-top:1px solid var(--line)}
+.acc-b-in strong{color:var(--ink)}
+.acc-b-in .symb{display:inline-block;font-family:var(--mono);font-weight:700;color:var(--cy);border:1px solid var(--line2);border-radius:8px;padding:4px 12px;margin:10px 0;font-size:.95rem}
+.kv{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+
+/* tabel */
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left}
+th{background:var(--panel2);font-family:var(--disp);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tbl-scroll{overflow-x:auto}
+.flow-r{display:inline-block;font-family:var(--mono);font-weight:700;color:var(--cy);white-space:nowrap}
+.flow-r span{display:inline-block;animation:push 1.2s linear infinite}
+@keyframes push{from{transform:translateX(-8px);opacity:.2}50%{opacity:1}to{transform:translateX(8px);opacity:.2}}
+.vib-ud{display:inline-block;font-family:var(--mono);font-weight:700;color:var(--cy);animation:vud 1.2s ease-in-out infinite}
+@keyframes vud{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+.vib-lr{display:inline-block;font-family:var(--mono);font-weight:700;color:var(--am);animation:vlr 1.2s ease-in-out infinite}
+@keyframes vlr{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+tr.rev{opacity:0;animation:pgin .5s ease forwards}
+
+/* opsi kuis */
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line2);
+  color:var(--ink);border-radius:10px;padding:13px 16px;margin-bottom:10px;font-size:.95rem;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--cy)}
+.opt .abc{font-family:var(--mono);font-weight:600;color:var(--cy);flex:none}
+.opt.sel{border-color:var(--cy);background:#0e2b2c;box-shadow:inset 0 0 0 1px var(--cy)}
+select{background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:.92rem;font-family:var(--body)}
+textarea{width:100%;min-height:74px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;color:var(--ink);padding:11px 13px;font-size:.95rem;font-family:var(--body);resize:vertical}
+textarea:focus{outline:2px solid var(--cy);outline-offset:1px}
+
+/* tantangan */
+.ch-pick{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.ch-pick .btn{flex:1;justify-content:center;min-width:200px;padding:16px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.dot.cy{background:var(--cy)} .dot.am{background:var(--am)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:99px;padding:5px 13px;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.pill.hot{color:var(--am);border-color:var(--am)}
+
+/* hasil */
+.badge{display:inline-flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--am);border-radius:14px;padding:18px 26px;color:var(--am);font-family:var(--disp);font-weight:700;letter-spacing:.06em}
+.badge .ic{width:34px;height:34px}
+.ceklist{list-style:none}
+.ceklist li{display:flex;gap:11px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+.ceklist .ic{color:var(--dim)}
+.ceklist li.done{color:var(--ink)} .ceklist li.done .ic{color:var(--ok)}
+.bigscore{font-family:var(--disp);font-weight:700;font-size:3.2rem;color:var(--cy);line-height:1}
+.concl-anim{font-family:var(--mono);text-align:center;line-height:1.9;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:12px}
+
+/* responsif */
+@media(max-width:1080px){
+  #shell{grid-template-columns:1fr}
+  #sidebar{position:fixed;left:0;top:0;bottom:0;width:262px;transform:translateX(-105%);transition:transform .3s}
+  #sidebar.open{transform:none}
+  #backdrop.show{display:block}
+  #btnMenu{display:inline-flex}
+  .hero-inner{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:640px){
+  .page{padding:18px 14px 60px}
+  .controls{grid-template-columns:1fr}
+  .top-prog{display:none}
+  #topXP{display:none}
+}
+@media print{
+  body.printing > *:not(#lksSheet){display:none!important}
+  body.printing #lksSheet{display:block!important}
+  #lksSheet{background:#fff;color:#000;font-family:var(--body);padding:10px}
+  #lksSheet h1{font-size:1.4rem;border-bottom:2px solid #000;padding-bottom:8px}
+  #lksSheet table{border-color:#000;margin:10px 0}
+  #lksSheet th,#lksSheet td{border-color:#000}
+}
+#lksSheet{display:none}
+</style>
+</head>
+<body>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- ============ LANDING ============ -->
+<section id="pgLanding" class="fullscreen">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow">Laboratorium Maya IPA &middot; SMP Kelas VIII</div>
+      <h1>MISI<br>GELOMBANG<span>.</span></h1>
+      <p class="sub">Mengungkap Rahasia Gelombang Transversal dan Longitudinal</p>
+      <p class="tag">&ldquo;Amati. Eksperimenkan. Bandingkan. Temukan jawabannya.&rdquo;</p>
+      <div class="hero-btns">
+        <button class="btn primary big" id="btnStart"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>MULAI LABORATORIUM</button>
+        <button class="btn big" id="btnLearn"><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>PELAJARI MATERI</button>
+        <button class="btn big ghost" id="btnGuide"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>PANDUAN PENGGUNAAN</button>
+      </div>
+      <div class="hero-meta"><span>10 RUANG LAB</span><span>2 SIMULASI</span><span>15 SOAL EVALUASI</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ IDENTITAS ============ -->
+<section id="pgIdent" class="fullscreen hidden">
+  <form class="id-card" id="idForm">
+    <div class="eyebrow">Registrasi Peserta</div>
+    <h1>IDENTITAS PENELITI</h1>
+    <p>Isi identitasmu sebelum memasuki laboratorium. Data ini akan tercatat pada LKS dan hasil belajarmu.</p>
+    <div class="field"><label for="inpNama">Nama</label><input id="inpNama" autocomplete="name" placeholder="cth: Nadia Putri"></div>
+    <div class="field"><label for="inpKelas">Kelas</label><input id="inpKelas" placeholder="cth: VIII-B"></div>
+    <div class="field"><label for="inpKel">Kelompok</label><input id="inpKel" placeholder="cth: Kelompok 3 (boleh dikosongkan)"></div>
+    <div class="err" id="identErr">Nama dan Kelas wajib diisi, ya!</div>
+    <button class="btn primary big" type="submit" style="width:100%;justify-content:center;margin-top:6px"><svg class="ic" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>MASUK KE LABORATORIUM</button>
+  </form>
+</section>
+
+<!-- ============ APP SHELL ============ -->
+<div id="shell" style="display:none">
+  <aside id="sidebar">
+    <div class="sb-logo"><div class="t">MISI GELOMBANG</div><div class="s">Lab Maya IPA &middot; Kelas VIII</div></div>
+    <nav id="navList" aria-label="Navigasi utama"></nav>
+    <div class="sb-foot">
+      <div class="sb-user"><div class="av"><svg class="ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div><div class="nm" id="sbName">Peneliti</div><div class="cl" id="sbClass">Kelas —</div></div></div>
+      <div class="prog-lab">Progres Laboratorium</div>
+      <div class="bar"><i id="sbProg"></i></div>
+      <div class="prog-pct"><span id="sbProgPct">0%</span><span>&#8594; 100%</span></div>
+      <div style="text-align:center"><span class="xp-chip"><svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span id="sbXP">0 XP</span></span></div>
+    </div>
+  </aside>
+  <div id="backdrop"></div>
+  <div id="mainCol">
+    <header id="topbar">
+      <button id="btnMenu" aria-label="Buka menu"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div id="topTitle">Beranda</div>
+      <div class="top-right">
+        <span id="topXP">0 XP</span>
+        <div class="top-prog"><div class="bar"><i id="topProg"></i></div><span id="topProgPct">0%</span></div>
+        <button id="btnFS" aria-label="Layar penuh" title="Layar penuh (F)"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+        <div style="position:relative">
+          <button id="btnAudio" aria-label="Pengaturan suara"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+          <div id="audioPop">
+            <div class="audio-row"><span>Musik latar</span><button class="sw on" id="tglMusik" role="switch" aria-checked="true" aria-label="Musik"></button></div>
+            <div class="audio-row"><span>Efek suara</span><button class="sw on" id="tglSfx" role="switch" aria-checked="true" aria-label="Efek suara"></button></div>
+            <div class="audio-row"><span>Volume</span><input type="range" class="vol" id="rngVol" min="0" max="100" value="60" aria-label="Volume"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main id="pages">
+
+      <!-- BERANDA -->
+      <section class="page" data-page="beranda">
+        <div class="page-head"><div class="eyebrow">Ruang Kendali</div><h1 id="brNama">Selamat datang, Peneliti!</h1>
+          <p class="lead">Dua gelombang menunggu untuk diselidiki. Selesaikan seluruh misi untuk meraih gelar <strong style="color:var(--am)">Detektif Gelombang</strong>.</p></div>
+        <div class="panel" style="border-left:3px solid var(--am);display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+          <svg class="ic" viewBox="0 0 24 24" style="width:28px;height:28px;color:var(--am)"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <div style="flex:1;min-width:220px"><b>Baru di Laboratorium Maya?</b>
+            <p class="hint" style="margin:2px 0 0">Baca <b>Panduan Penggunaan Lab Maya</b> untuk mengenal simulasi, alat ukur, dan alur misi.</p></div>
+          <button class="btn amber" data-go="panduan"><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>BACA PANDUAN</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:stretch" id="brGrid">
+          <div class="panel">
+            <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Peta Misi</div>
+            <div id="brMap"></div>
+            <div class="btnrow" style="margin-top:16px">
+              <button class="btn primary" id="btnLanjutMisi"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>LANJUTKAN MISI</button>
+              <button class="btn" data-go="lab"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 3h15M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3M6 14h12"/></svg>LANGSUNG KE LAB</button>
+            </div>
+          </div>
+          <div class="panel" style="display:flex;flex-direction:column">
+            <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>Panel Holografik</div>
+            <canvas id="brCv" class="sim" style="height:250px;flex:1"></canvas>
+            <p class="hint" style="margin-top:10px">Transversal (teal) dan longitudinal (amber) merambat berdampingan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANDUAN PENGGUNAAN -->
+      <section class="page" data-page="panduan">
+        <div class="page-head"><div class="eyebrow">Buku Panduan</div><h1>PANDUAN PENGGUNAAN LAB MAYA</h1>
+          <p class="lead">Ikuti langkah-langkah berikut agar penyelidikanmu berjalan lancar. Panduan ini dapat dibuka kapan saja dari menu samping.</p></div>
+
+        <div class="panel">
+          <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-9"/></svg>Peta Alur Kegiatan</div>
+          <div class="flowchips">
+            <span class="pill">IDENTITAS</span><span class="arr">&#8594;</span>
+            <span class="pill">MISI</span><span class="arr">&#8594;</span>
+            <span class="pill">TUJUAN</span><span class="arr">&#8594;</span>
+            <span class="pill">MATERI</span><span class="arr">&#8594;</span>
+            <span class="pill" style="color:var(--cy);border-color:var(--cy)">EKSPERIMEN 01</span><span class="arr">&#8594;</span>
+            <span class="pill" style="color:var(--am);border-color:var(--am)">EKSPERIMEN 02</span><span class="arr">&#8594;</span>
+            <span class="pill">PERBANDINGAN</span><span class="arr">&#8594;</span>
+            <span class="pill">ANALISIS</span><span class="arr">&#8594;</span>
+            <span class="pill">LKS</span><span class="arr">&#8594;</span>
+            <span class="pill">GALERI 3D</span><span class="arr">&#8594;</span>
+            <span class="pill">TANTANGAN</span><span class="arr">&#8594;</span>
+            <span class="pill">EVALUASI</span><span class="arr">&#8594;</span>
+            <span class="pill hot">HASIL &amp; BADGE</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Langkah demi Langkah</div>
+          <div class="pstep"><div class="pn">1</div><div><h3>Daftarkan diri sebagai Peneliti</h3><p>Isi <b>Nama</b> dan <b>Kelas</b> (kelompok opsional). Identitas ini otomatis tercetak pada LKS dan Laporan Hasil Belajarmu.</p></div></div>
+          <div class="pstep"><div class="pn">2</div><div><h3>Pahami misi, tujuan, dan materi</h3><p>Baca <b>Briefing Misi</b> dan <b>Tujuan Pembelajaran</b>, lalu buka tiga kartu <b>Materi</b>. Amati animasi tali dan pegas di dalamnya.</p></div></div>
+          <div class="pstep"><div class="pn">3</div><div><h3>Eksperimen 01 — Gelombang Transversal</h3><p>Atur slider parameter, tekan <b>MULAI</b>, dan amati <b>partikel putih</b>: ia bergerak naik&#8211;turun. Aktifkan panah <b>Arah Getaran</b> dan <b>Arah Rambat</b>, lalu isi 3 pertanyaan observasi dan tekan <b>SIMPAN HASIL PENGAMATAN</b>.</p></div></div>
+          <div class="pstep"><div class="pn">4</div><div><h3>Eksperimen 02 — Gelombang Longitudinal</h3><p>Ulangi pada pegas/slinky. Arahkan pointer ke bagian pegas untuk mengenali <b>rapatan</b> dan <b>renggangan</b>. Partikel putih bergerak maju&#8211;mundur. Jangan lupa simpan observasinya!</p></div></div>
+          <div class="pstep"><div class="pn">5</div><div><h3>Mode Perbandingan &amp; Analisis Data</h3><p>Buka tab <b>Mode Perbandingan</b> dan tekan <b>JALANKAN BERSAMAAN</b>. Lanjut ke <b>Analisis Data</b> untuk membaca tabel dan grafik hasil percobaanmu, lalu jawab 5 pertanyaan analisis.</p></div></div>
+          <div class="pstep"><div class="pn">6</div><div><h3>Isi LKS Digital</h3><p>Lengkapi bagian <b>C sampai F</b> (hipotesis, tabel pengamatan, analisis, kesimpulan). Tekan <b>SIMPAN LKS</b>; gunakan <b>CETAK LKS</b> bila guru meminta lembar cetak.</p></div></div>
+          <div class="pstep"><div class="pn">7</div><div><h3>Tantangan Detektif &amp; Evaluasi Akhir</h3><p>Ungkap identitas 8 gelombang anonim (+10 poin per kasus benar), lalu kerjakan <b>15 soal evaluasi</b>. Skor dihitung otomatis beserta kategori gelarmu.</p></div></div>
+          <div class="pstep"><div class="pn">8</div><div><h3>Pantau Hasil Belajar</h3><p>Di halaman <b>Hasil Peneliti</b> kamu dapat melihat progres, XP, checklist kegiatan, skor, badge, dan menuliskan refleksi.</p></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M4.21 4.21a9 9 0 0 0 0 12.73"/><path d="M19.79 4.21a9 9 0 0 1 0 12.73"/><circle cx="12" cy="12" r="3"/></svg>Mengendalikan Simulasi</div>
+          <ul class="plist">
+            <li><b>Slider Amplitudo</b> — mengatur tinggi puncak (transversal) atau seberapa rapat renggangan terbentuk (longitudinal).</li>
+            <li><b>Frekuensi, Panjang Gelombang, dan Kecepatan saling terhubung</b> melalui rumus <b>v = &lambda; &times; f</b>. Mengubah salah satu akan menghitung ulang yang lain — perhatikan umpan balik di bawah kanvas!</li>
+            <li><b>MULAI / JEDA / RESET</b> — RESET mengembalikan parameter ke nilai awal, tetapi <b>tidak menghapus</b> jawaban LKS-mu.</li>
+            <li><b>Toggle Arah Getaran &amp; Arah Rambat</b> — menampilkan panah bantu pada kanvas.</li>
+            <li><b>LIHAT GERAK PARTIKEL</b> — memperbesar tampilan satu partikel beserta jejak lintasannya. Inilah kunci membedakan kedua gelombang!</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v3M14 8v3M18 8v3"/></svg>Mengukur seperti Ilmuwan</div>
+          <ul class="plist">
+            <li><b>Penggaris virtual:</b> seret penanda <b>A</b> dan <b>B</b> (segitiga kuning di kanvas) ke <b>dua puncak berurutan</b>. Jarak A&#8211;B = panjang gelombang &lambda;. Indikator hijau muncul bila pengukuranmu tepat.</li>
+            <li><b>Stopwatch:</b> jalankan stopwatch sambil menghitung <b>n getaran</b> partikel putih, isi nilai n, lalu tekan <b>HITUNG</b> untuk memperoleh <b>f = n/t</b> dan <b>v = &lambda; &times; f</b>.</li>
+            <li>Bandingkan hasil ukurmu dengan <b>alat ukur digital</b> di bawah kontrol simulasi.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Suara, Layar Penuh &amp; Pintasan</div>
+          <ul class="plist">
+            <li><b>Panel suara</b> (ikon pengeras suara di kanan atas): menyalakan/mematikan <b>musik latar</b> dan <b>efek suara</b>, serta mengatur volume.</li>
+            <li><b>Layar penuh:</b> tekan tombol perbesar di kanan atas atau tombol <span class="kbd">F</span> pada keyboard. Tekan <span class="kbd">Esc</span> untuk keluar.</li>
+            <li><span class="kbd">Esc</span> juga menutup jendela pop-up yang terbuka.</li>
+            <li>Pada layar kecil, menu berubah menjadi <b>tombol hamburger (&#9776;)</b> di kiri atas.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>Data &amp; Penyimpanan</div>
+          <ul class="plist">
+            <li>Seluruh jawaban, skor, dan progres <b>tersimpan otomatis di browser</b> — kamu bisa menutup tab dan melanjutkan nanti di perangkat yang sama.</li>
+            <li>Untuk menghapus seluruh data, gunakan tombol <b>HAPUS SEMUA DATA</b> di halaman Hasil Peneliti (akan muncul konfirmasi terlebih dahulu).</li>
+            <li>Gunakan browser yang sama dan jangan mode incognito agar penyimpanan bekerja.</li>
+          </ul>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn primary" data-go="misi"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>MULAI PENYELIDIKAN</button>
+          <button class="btn" data-go="beranda">KE BERANDA</button>
+        </div>
+      </section>
+
+      <!-- MISI -->
+      <section class="page" data-page="misi">
+        <div class="page-head"><div class="eyebrow">Briefing</div><h1>MISI LABORATORIUM</h1>
+          <p class="lead" style="font-size:1.05rem">&ldquo;Dua gelombang dapat merambat dengan karakteristik yang berbeda. Tugasmu adalah menemukan perbedaan antara gelombang transversal dan longitudinal.&rdquo;</p></div>
+        <div class="panel">
+          <div class="mcard"><div class="num">01</div><div><h3>Mengamati arah getaran</h3><p>Perhatikan gerakan partikel medium pada tali dan pegas. Ke arah mana partikel bergerak?</p></div><div class="st" id="stM1">BELUM</div></div>
+          <div class="mcard"><div class="num">02</div><div><h3>Mengamati arah rambat</h3><p>Lacak ke mana pola gelombang berjalan sepanjang mediumnya.</p></div><div class="st" id="stM2">BELUM</div></div>
+          <div class="mcard"><div class="num">03</div><div><h3>Menentukan hubungan arah getaran dan arah rambat</h3><p>Bandingkan kedua arah tersebut. Tegak luruskah? Sejajarkah? Di sinilah rahasianya bersembunyi.</p></div><div class="st" id="stM3">BELUM</div></div>
+          <div class="btnrow"><span class="pill" style="align-self:center">STATUS MISI: <b id="misiStatus" style="color:var(--am)">&nbsp;BELUM DIMULAI</b></span></div>
+          <button class="btn primary big" id="btnSelidik"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>MULAI PENYELIDIKAN</button>
+        </div>
+      </section>
+
+      <!-- TUJUAN -->
+      <section class="page" data-page="tujuan">
+        <div class="page-head"><div class="eyebrow">Kompetensi</div><h1>TUJUAN PEMBELAJARAN</h1></div>
+        <div class="panel">
+          <p style="font-size:1.08rem">&ldquo;Setelah melakukan kegiatan di Laboratorium Maya, peserta didik diharapkan mampu <strong style="color:var(--cy)">membedakan gelombang transversal dan longitudinal</strong> berdasarkan arah getaran terhadap arah rambat.&rdquo;</p>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Indikator Capaian</div>
+          <div class="mcard"><svg class="ic" viewBox="0 0 24 24" style="color:var(--cy);width:24px;height:24px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><div><h3>Mengamati pola gelombang</h3><p>Menyelidiki puncak&#8211;lembah dan rapatan&#8211;renggangan melalui simulasi.</p></div></div>
+          <div class="mcard"><svg class="ic" viewBox="0 0 24 24" style="color:var(--cy);width:24px;height:24px"><path d="M4.5 3h15M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3M6 14h12"/></svg><div><h3>Melakukan simulasi percobaan</h3><p>Mengatur amplitudo, frekuensi, dan kecepatan lalu mengukur hasilnya.</p></div></div>
+          <div class="mcard"><svg class="ic" viewBox="0 0 24 24" style="color:var(--cy);width:24px;height:24px"><path d="M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4.1-2.6 5.5-1 1-1.4 1.8-1.4 3.5h-6c0-1.7-.4-2.5-1.4-3.5C6.2 13.1 5 11.4 5 9a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg><div><h3>Menganalisis perbedaan gelombang</h3><p>Menyimpulkan hubungan arah getaran dan arah rambat dari data percobaan.</p></div></div>
+          <button class="btn primary" id="btnKeMateri" style="margin-top:8px">LANJUT KE MATERI<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button>
+        </div>
+      </section>
+
+      <!-- MATERI -->
+      <section class="page" data-page="materi">
+        <div class="page-head"><div class="eyebrow">Ruang Teori</div><h1>MATERI: MENGENAL GELOMBANG</h1>
+          <p class="lead">Buka ketiga kartu materi, amati animasinya, lalu lanjut ke ruang eksperimen.</p></div>
+        <div class="acc" data-acc>
+          <button class="acc-h" aria-expanded="false"><span class="eyebrow">Kartu A</span>Apa itu gelombang?<svg class="ic ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="acc-b"><div class="acc-b-in">
+            <p><strong>Gelombang adalah getaran yang merambat dan membawa energi dari satu tempat ke tempat lain.</strong></p>
+            <p style="margin-top:10px">Yang berpindah adalah <strong>energinya</strong>, bukan mediumnya! Partikel tali, pegas, atau udara hanya <strong>berosilasi di sekitar posisi keseimbangannya</strong> — seperti penonton yang melakukan gelombang di stadion: semua orang tetap di kursinya, tetapi &ldquo;gelombang&rdquo; berjalan mengelilingi tribun.</p>
+            <div class="kv"><span class="pill">Energi &#8594; berpindah</span><span class="pill">Partikel medium &#8594; berosilasi di tempat</span></div>
+          </div></div>
+        </div>
+        <div class="acc" data-acc>
+          <button class="acc-h" aria-expanded="false"><span class="eyebrow" >Kartu B</span>Gelombang Transversal<svg class="ic ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="acc-b"><div class="acc-b-in">
+            <p><strong>Gelombang transversal</strong> adalah gelombang yang arah getaran partikelnya <strong>tegak lurus</strong> terhadap arah rambat gelombang.</p>
+            <canvas id="matTCv" class="sim" style="height:190px;margin-top:14px"></canvas>
+            <div class="kv">
+              <span class="pill">Arah rambat: <span class="flow-r" style="color:var(--cy)">&#8594;&#8594;&#8594;</span></span>
+              <span class="pill">Arah getaran: <b class="vib-ud">&#8593;&#8595;</b></span>
+            </div>
+            <div class="symb">Arah getaran &#8869; arah rambat</div>
+            <p>Bagian teratas lengkung disebut <strong>PUNCAK</strong>, bagian terbawah disebut <strong>LEMBANG</strong>. Contoh: gelombang pada tali, dan gelombang permukaan air sebagai model sederhana.</p>
+          </div></div>
+        </div>
+        <div class="acc" data-acc>
+          <button class="acc-h" aria-expanded="false"><span class="eyebrow amber">Kartu C</span>Gelombang Longitudinal<svg class="ic ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="acc-b"><div class="acc-b-in">
+            <p><strong>Gelombang longitudinal</strong> adalah gelombang yang arah getaran partikelnya <strong>sejajar</strong> dengan arah rambat gelombang.</p>
+            <canvas id="matLCv" class="sim" style="height:190px;margin-top:14px"></canvas>
+            <div class="kv">
+              <span class="pill">Arah rambat: <span class="flow-r" style="color:var(--am)">&#8594;&#8594;&#8594;</span></span>
+              <span class="pill">Arah getaran: <b class="vib-lr">&#8592;&#8594;</b></span>
+            </div>
+            <div class="symb" style="color:var(--am);border-color:var(--am)">Arah getaran &#8741; arah rambat</div>
+            <p>Daerah partikel yang berdesakan disebut <strong>RAPATAN</strong>; daerah yang renggang disebut <strong>RENGGANGAN</strong>. Contoh: gelombang bunyi dalam medium udara, dan gelombang pada pegas.</p>
+          </div></div>
+        </div>
+        <button class="btn primary big" id="btnMateriDone">SAYA SUDAH PAHAM — LANJUT KE EKSPERIMEN<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button>
+      </section>
+
+      <!-- LABORATORIUM -->
+      <section class="page" data-page="lab">
+        <div class="page-head"><div class="eyebrow">Ruang Eksperimen</div><h1>Laboratorium Gelombang</h1>
+          <p class="lead">Jalankan simulasi, ubah parameternya, dan amati apa yang terjadi pada partikel mediumnya.</p></div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tabT" role="tab" aria-selected="true">EKSPERIMEN 01 &middot; TRANSVERSAL</button>
+          <button class="tab l" id="tabL" role="tab" aria-selected="false">EKSPERIMEN 02 &middot; LONGITUDINAL</button>
+          <button class="tab" id="tabC" role="tab" aria-selected="false">MODE PERBANDINGAN</button>
+        </div>
+
+        <!-- ==== PANE TRANSVERSAL ==== -->
+        <div class="pane active" id="paneT">
+          <div class="panel">
+            <div class="panel-title"><span class="eyebrow">EKSPERIMEN 01</span>TALI VIRTUAL<span class="pill" style="margin-left:auto">partikel bergerak naik&#8211;turun</span></div>
+            <div class="cvwrap"><canvas id="cvT" class="sim" style="height:340px" aria-label="Simulasi gelombang transversal pada tali"></canvas></div>
+            <div class="fb" id="fbT">Tekan <b>MULAI</b> untuk menggetarkan tali. Geser dua penanda penggaris ke dua puncak berurutan untuk mengukur &lambda;.</div>
+            <div class="controls">
+              <div class="ctrl"><div class="lab"><b>Amplitudo</b><output id="vTAmp">60 %</output></div><input type="range" id="sTAmp" min="0" max="100" value="60" aria-label="Amplitudo"></div>
+              <div class="ctrl"><div class="lab"><b>Frekuensi</b><output id="vTF">1.5 Hz</output></div><input type="range" id="sTF" min="0.5" max="5" step="0.1" value="1.5" aria-label="Frekuensi"></div>
+              <div class="ctrl"><div class="lab"><b>Panjang gelombang</b><output id="vTLam">2.0 m</output></div><input type="range" id="sTLam" min="0.5" max="5" step="0.1" value="2" aria-label="Panjang gelombang"></div>
+              <div class="ctrl"><div class="lab"><b>Kecepatan</b><output id="vTV">3.0 m/s</output></div><input type="range" id="sTV" min="0.5" max="10" step="0.1" value="3" aria-label="Kecepatan"></div>
+            </div>
+            <div class="btnrow">
+              <button class="btn primary" id="btnTRun"><svg class="ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>MULAI</button>
+              <button class="btn" id="btnTPause"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>JEDA</button>
+              <button class="btn" id="btnTReset"><svg class="ic" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>RESET</button>
+              <button class="btn toggle" id="tgTVib"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/><path d="M19 14l-7 7-7-7"/></svg>TAMPILKAN ARAH GETARAN</button>
+              <button class="btn toggle" id="tgTProp"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>TAMPILKAN ARAH RAMBAT</button>
+              <button class="btn" id="btnTZoom"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>LIHAT GERAK PARTIKEL</button>
+            </div>
+            <div class="readouts">
+              <div class="ro"><div class="k">Amplitudo</div><div class="v" id="roTAmp">60 %</div></div>
+              <div class="ro"><div class="k">Frekuensi</div><div class="v" id="roTF">1.5 Hz</div></div>
+              <div class="ro"><div class="k">Panjang gel. &lambda;</div><div class="v" id="roTLam">2.0 m</div></div>
+              <div class="ro"><div class="k">Cepat rambat v</div><div class="v" id="roTV">3.0 m/s</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v3M14 8v3M18 8v3"/></svg>Pengukuran: Penggaris Virtual &amp; Stopwatch</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px" class="meas">
+              <div>
+                <p class="hint" style="margin-bottom:8px">Geser penanda <b style="color:var(--cy)">A</b> dan <b style="color:var(--cy)">B</b> (di atas kanvas) ke dua <b>puncak berurutan</b>:</p>
+                <div class="readouts">
+                  <div class="ro"><div class="k">Titik A</div><div class="v" id="rlT1">2.00 m</div></div>
+                  <div class="ro"><div class="k">Titik B</div><div class="v" id="rlT2">4.00 m</div></div>
+                  <div class="ro"><div class="k">Jarak A&#8211;B</div><div class="v" id="rlTd">2.00 m</div></div>
+                </div>
+                <p id="rlNote" style="margin-top:10px;font-family:var(--mono);font-size:.85rem;color:var(--muted)">Jarak antara dua puncak = panjang gelombang (&lambda;)</p>
+              </div>
+              <div>
+                <p class="hint" style="margin-bottom:8px">Ukur waktu <b>n getaran</b> partikel pengamat (lingkaran putih), lalu hitung <b>f = n / t</b>.</p>
+                <div class="readouts">
+                  <div class="ro"><div class="k">Stopwatch</div><div class="v" id="swTVal">0.00 s</div></div>
+                  <div class="ro"><div class="k">f terukur = n/t</div><div class="v" id="swRes">—</div></div>
+                  <div class="ro warm"><div class="k">v = &lambda; &times; f</div><div class="v" id="swV">—</div></div>
+                </div>
+                <div class="btnrow" style="margin:10px 0 0">
+                  <button class="btn sm primary" id="btnTSw">MULAI STOPWATCH</button>
+                  <button class="btn sm" id="btnTSwR">RESET</button>
+                  <label class="hint" style="display:flex;align-items:center;gap:6px">n = <input type="number" id="inpTn" min="1" max="60" value="3" style="width:58px;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:6px 8px;font-family:var(--mono)"> getaran</label>
+                  <button class="btn sm" id="btnTCalc">HITUNG</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Pertanyaan Observasi — Transversal</div>
+            <div class="field"><label for="oT1">1. Bagaimana arah gerak partikel medium?</label><textarea id="oT1" placeholder="Amati partikel putih pada tali&#8230;"></textarea></div>
+            <div class="field"><label for="oT2">2. Ke mana arah gelombang merambat?</label><textarea id="oT2" placeholder="Perhatikan gerak puncak sepanjang tali&#8230;"></textarea></div>
+            <div class="field"><label for="oT3">3. Apakah arah getaran sama atau tegak lurus terhadap arah rambat?</label><textarea id="oT3" placeholder="Bandingkan kedua arah tersebut&#8230;"></textarea></div>
+            <button class="btn primary" id="btnTObs"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>SIMPAN HASIL PENGAMATAN</button>
+          </div>
+        </div>
+
+        <!-- ==== PANE LONGITUDINAL ==== -->
+        <div class="pane" id="paneL">
+          <div class="panel">
+            <div class="panel-title"><span class="eyebrow amber">EKSPERIMEN 02</span>PEGAS / SLINKY VIRTUAL<span class="pill" style="margin-left:auto">partikel bergerak maju&#8211;mundur</span></div>
+            <div class="cvwrap"><canvas id="cvL" class="sim" style="height:340px" aria-label="Simulasi gelombang longitudinal pada pegas"></canvas><div id="tipL"><div class="tt"></div><div class="td"></div></div></div>
+            <div class="fb" id="fbL">Tekan <b>MULAI</b>, lalu arahkan pointer ke bagian pegas yang <b>rapat</b> atau <b>renggang</b> untuk menyelidikinya.</div>
+            <div class="controls">
+              <div class="ctrl"><div class="lab"><b>Amplitudo</b><output id="vLAmp">60 %</output></div><input type="range" class="amber" id="sLAmp" min="10" max="100" value="60" aria-label="Amplitudo"></div>
+              <div class="ctrl"><div class="lab"><b>Frekuensi</b><output id="vLF">1.5 Hz</output></div><input type="range" class="amber" id="sLF" min="0.5" max="5" step="0.1" value="1.5" aria-label="Frekuensi"></div>
+              <div class="ctrl"><div class="lab"><b>Kecepatan</b><output id="vLV">3.0 m/s</output></div><input type="range" class="amber" id="sLV" min="0.5" max="10" step="0.1" value="3" aria-label="Kecepatan"></div>
+            </div>
+            <div class="btnrow">
+              <button class="btn amber" id="btnLRun"><svg class="ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>MULAI</button>
+              <button class="btn" id="btnLPause"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>JEDA</button>
+              <button class="btn" id="btnLReset"><svg class="ic" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>RESET</button>
+              <button class="btn toggle" id="tgLVib"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg>TAMPILKAN ARAH GETARAN</button>
+              <button class="btn toggle" id="tgLProp"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>TAMPILKAN ARAH RAMBAT</button>
+              <button class="btn" id="btnLZoom"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>LIHAT GERAK PARTIKEL</button>
+            </div>
+            <div class="readouts">
+              <div class="ro warm"><div class="k">Amplitudo</div><div class="v" id="roLAmp">60 %</div></div>
+              <div class="ro warm"><div class="k">Frekuensi</div><div class="v" id="roLF">1.5 Hz</div></div>
+              <div class="ro warm"><div class="k">Panjang gel. &lambda; = v/f</div><div class="v" id="roLLam">2.0 m</div></div>
+              <div class="ro warm"><div class="k">Cepat rambat v</div><div class="v" id="roLV">3.0 m/s</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>Selidiki Rapatan &amp; Renggangan</div>
+            <p class="hint">Arahkan pointer (atau sentuh) bagian pegas pada kanvas di atas. Ketika pointer berada di daerah <b style="color:var(--am)">RAPATAN</b>, pegas berdesakan; di daerah <b style="color:var(--am)">RENGGANGAN</b>, pegas menjauh. Perhatikan juga partikel putih: ia hanya maju&#8211;mundur di sekitar tanda keseimbangannya, tidak pernah pergi jauh!</p>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Pertanyaan Observasi — Longitudinal</div>
+            <div class="field"><label for="oL1">1. Bagaimana arah gerak partikel medium?</label><textarea id="oL1" placeholder="Amati partikel putih pada pegas&#8230;"></textarea></div>
+            <div class="field"><label for="oL2">2. Ke mana arah gelombang merambat?</label><textarea id="oL2" placeholder="Ikuti gerakan rapatan sepanjang pegas&#8230;"></textarea></div>
+            <div class="field"><label for="oL3">3. Bagaimana hubungan arah getaran dengan arah rambat?</label><textarea id="oL3" placeholder="Sejajar atau tegak lurus?&#8230;"></textarea></div>
+            <button class="btn amber" id="btnLObs"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>SIMPAN HASIL PENGAMATAN</button>
+          </div>
+        </div>
+
+        <!-- ==== PANE PERBANDINGAN ==== -->
+        <div class="pane" id="paneC">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="cmpGrid">
+            <div class="panel"><div class="panel-title"><span class="eyebrow">Kiri</span>GELOMBANG TRANSVERSAL</div><canvas id="cvCT" class="sim" style="height:190px"></canvas></div>
+            <div class="panel"><div class="panel-title"><span class="eyebrow amber">Kanan</span>GELOMBANG LONGITUDINAL</div><canvas id="cvCL" class="sim" style="height:190px"></canvas></div>
+          </div>
+          <div class="btnrow"><button class="btn primary" id="btnBoth"><svg class="ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>JALANKAN BERSAMAAN</button><button class="btn" id="btnBothStop"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>HENTIKAN</button></div>
+          <div class="panel tbl-scroll"><div class="panel-title">Tabel Perbandingan Dinamis</div>
+            <table id="cmpT"><thead><tr><th>Karakteristik</th><th>Transversal</th><th>Longitudinal</th></tr></thead><tbody>
+              <tr><td>Arah getaran</td><td><span class="vib-ud">&#8593;&#8595;</span> Tegak lurus</td><td><span class="vib-lr">&#8592;&#8594;</span> Sejajar</td></tr>
+              <tr><td>Arah rambat</td><td><span class="flow-r">&#8594;&#8594;&#8594;</span> ke kanan</td><td><span class="flow-r" style="color:var(&#45;am)">&#8594;&#8594;&#8594;</span> ke kanan</td></tr>
+              <tr><td>Pola</td><td>Puncak &amp; lembah</td><td>Rapatan &amp; renggangan</td></tr>
+              <tr><td>Contoh</td><td>Gelombang pada tali</td><td>Gelombang bunyi</td></tr>
+              <tr><td>Hubungan arah</td><td>Getaran &#8869; rambat</td><td>Getaran &#8741; rambat</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALISIS -->
+      <section class="page" data-page="analisis">
+        <div class="page-head"><div class="eyebrow">Ruang Data</div><h1>ANALISIS HASIL PERCOBAAN</h1>
+          <p class="lead">Data percobaan direkam otomatis setiap kali kamu menjalankan dan menghentikan simulasi. Grafik menampilkan simpangan partikel pengamat terhadap waktu.</p></div>
+        <div class="panel" id="anaEmpty"><p class="hint">Belum ada data. Jalankan Eksperimen 01 dan 02 terlebih dahulu.</p>
+          <button class="btn primary" data-go="lab" style="margin-top:10px">KE RUANG EKSPERIMEN</button></div>
+        <div id="anaWrap" style="display:none">
+          <div class="panel tbl-scroll"><div class="panel-title">Tabel Data Percobaan</div>
+            <table><thead><tr><th>No</th><th>Jenis</th><th>Amplitudo</th><th>f (Hz)</th><th>&lambda; (m)</th><th>v (m/s)</th><th>Durasi (s)</th></tr></thead><tbody id="runsBody"></tbody></table>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Grafik Interaktif: Simpangan Partikel vs Waktu</div>
+            <div class="cvwrap"><canvas id="cvChart" class="sim" style="height:300px"></canvas></div>
+            <p class="hint" style="margin-top:8px">Garis <b style="color:var(--cy)">teal = transversal</b> (partikel bergerak naik&#8211;turun) &middot; garis <b style="color:var(--am)">amber = longitudinal</b> (partikel maju&#8211;mundur). Arahkan pointer ke grafik untuk membaca nilai.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Pertanyaan Analisis</div>
+          <div class="field"><label for="qa1">1. Apa perbedaan pola kedua gelombang?</label><textarea id="qa1"></textarea></div>
+          <div class="field"><label for="qa2">2. Bagaimana arah gerak partikel pada masing-masing gelombang?</label><textarea id="qa2"></textarea></div>
+          <div class="field"><label for="qa3">3. Bagaimana arah rambatnya?</label><textarea id="qa3"></textarea></div>
+          <div class="field"><label for="qa4">4. Apa hubungan arah getaran dengan arah rambat pada masing-masing gelombang?</label><textarea id="qa4"></textarea></div>
+          <div class="field"><label for="qa5">5. Apa ciri paling mudah digunakan untuk membedakan keduanya?</label><textarea id="qa5"></textarea></div>
+          <button class="btn primary" id="btnAnaSave"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>SIMPAN ANALISIS</button>
+        </div>
+      </section>
+
+      <!-- LKS -->
+      <section class="page" data-page="lks">
+        <div class="page-head"><div class="eyebrow">Dokumen Penelitian</div><h1>LEMBAR KERJA SISWA DIGITAL</h1></div>
+        <div class="panel">
+          <div class="panel-title">A. Identitas</div>
+          <div class="controls" style="margin:0">
+            <div class="ctrl"><div class="lab"><b>Nama</b></div><input id="lkNama" style="width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:10px"></div>
+            <div class="ctrl"><div class="lab"><b>Kelas</b></div><input id="lkKelas" style="width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:10px"></div>
+            <div class="ctrl"><div class="lab"><b>Kelompok</b></div><input id="lkKel" style="width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:10px"></div>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-title">B. Rumusan Masalah</div>
+          <p>&ldquo;Bagaimana cara membedakan gelombang transversal dan longitudinal?&rdquo;</p></div>
+        <div class="panel"><div class="panel-title">C. Hipotesis</div>
+          <div class="field"><label for="lkHip">&ldquo;Menurut saya, perbedaan utama kedua gelombang adalah&hellip;&rdquo;</label><textarea id="lkHip" style="min-height:88px"></textarea></div></div>
+        <div class="panel tbl-scroll"><div class="panel-title">D. Tabel Pengamatan</div>
+          <table><thead><tr><th>No</th><th>Aspek</th><th>Transversal</th><th>Longitudinal</th></tr></thead><tbody id="lksTbl"></tbody></table></div>
+        <div class="panel"><div class="panel-title">E. Analisis</div>
+          <div class="field"><label for="lkAna">&ldquo;Berdasarkan hasil percobaan, jelaskan perbedaan gelombang transversal dan longitudinal.&rdquo;</label><textarea id="lkAna" style="min-height:96px"></textarea></div></div>
+        <div class="panel"><div class="panel-title">F. Kesimpulan</div>
+          <div class="field"><textarea id="lkSimp" style="min-height:96px" placeholder="Tuliskan kesimpulanmu&#8230;"></textarea></div>
+          <div class="btnrow">
+            <button class="btn primary" id="btnLksSave"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>SIMPAN LKS</button>
+            <button class="btn" id="btnLksPrint"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>CETAK LKS</button>
+          </div></div>
+      </section>
+
+      <!-- GALERI 3D -->
+      <section class="page" data-page="galeri">
+        <div class="page-head"><div class="eyebrow">Ruang Hologram</div><h1>GALERI 3D GELOMBANG</h1>
+          <p class="lead">Putar dengan menyeret, perbesar dengan scroll, geser dengan klik-kanan seret. Tekan <b>F</b> untuk layar penuh.</p></div>
+        <div style="display:grid;grid-template-columns:230px 1fr;gap:16px" id="galGrid">
+          <div>
+            <div class="panel"><div class="panel-title">Objek</div><div id="galObjs" style="display:flex;flex-direction:column;gap:7px"></div></div>
+            <div class="panel"><div class="panel-title">Mode Tampilan</div>
+              <div class="btnrow" style="flex-direction:column;align-items:stretch;margin:0">
+                <button class="btn toggle on" data-mode="partikel">MODE PARTIKEL</button>
+                <button class="btn toggle" data-mode="gelombang">MODE GELOMBANG</button>
+                <button class="btn toggle" data-mode="arah">MODE ARAH</button>
+              </div></div>
+            <div class="panel"><div class="btnrow" style="margin:0">
+              <button class="btn sm" id="btnCamReset"><svg class="ic" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>RESET KAMERA</button>
+              <button class="btn sm amber" id="btnAR" disabled><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>LIHAT DALAM AR</button>
+              <p class="hint" id="arNote" style="margin-top:8px">Memeriksa dukungan AR&hellip;</p>
+            </div></div>
+          </div>
+          <div class="panel" style="min-height:480px;display:flex;flex-direction:column"><canvas id="galCv" style="flex:1;width:100%;min-height:440px;border-radius:10px;background:#081014"></canvas></div>
+        </div>
+      </section>
+
+      <!-- TANTANGAN -->
+      <section class="page" data-page="tantangan">
+        <div class="page-head"><div class="eyebrow">Ruang Penyisiran</div><h1>TANTANGAN DETEKTIF GELOMBANG</h1>
+          <p class="lead">Amati gerakan partikel dan pola gelombangnya. Tentukan jenis gelombang!</p></div>
+        <div class="panel" id="chIntro">
+          <div class="panel-title">Briefing Detektif</div>
+          <p style="color:var(--muted)">Delapan gelombang anonim akan ditampilkan satu per satu tanpa nama. Tugasmu: mengungkap identitasnya. Jawaban benar bernilai <b style="color:var(--cy)">+10 poin</b>. Jika salah, kamu boleh mencoba lagi — tapi poin hanya diberikan jika benar pada percobaan pertama. Selesaikan semua untuk mendapat lencana <b style="color:var(--am)">DETEKTIF GELOMBANG</b>.</p>
+          <button class="btn primary big" id="chStart" style="margin-top:14px"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>MULAI PENYISIRAN</button>
+        </div>
+        <div class="panel" id="chMain" style="display:none">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+            <span class="pill">KASUS <b id="chNo" style="color:var(--cy)">&nbsp;1/8</b></span>
+            <span class="pill">POIN: <b id="chScore" style="color:var(--cy)">&nbsp;0</b></span>
+            <span class="pill hot" id="chStreakWrap"><svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>STREAK: <b id="chStreak">&nbsp;0</b></span>
+          </div>
+          <canvas id="chCv" class="sim" style="height:280px"></canvas>
+          <div class="ch-pick">
+            <button class="btn" id="chBtnT"><span class="dot cy"></span>TRANSVERSAL</button>
+            <button class="btn" id="chBtnL"><span class="dot am"></span>LONGITUDINAL</button>
+          </div>
+          <div class="fb" id="chFb">Perhatikan arah gerak partikel versus arah merambatnya pola&hellip;</div>
+          <div class="btnrow"><button class="btn primary" id="chNext" disabled>KASUS BERIKUTNYA<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button></div>
+        </div>
+        <div class="panel" id="chDone" style="display:none;text-align:center">
+          <div class="badge" style="margin:10px auto 18px"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>DETEKTIF GELOMBANG</div>
+          <h2 style="font-size:1.3rem">Penyisiran Selesai!</h2>
+          <p style="color:var(--muted);margin:8px 0 4px">Skor akhir: <b class="bigscore" style="font-size:2rem" id="chFinal">0</b> / 80</p>
+          <p class="hint">Lencana diberikan karena ketelitianmu membaca arah getaran partikel.</p>
+          <button class="btn" id="chAgain" style="margin-top:14px"><svg class="ic" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ULANGI PENYISIRAN</button>
+        </div>
+      </section>
+
+      <!-- EVALUASI -->
+      <section class="page" data-page="evaluasi">
+        <div class="page-head"><div class="eyebrow">Ruang Ujian</div><h1>EVALUASI AKHIR</h1>
+          <p class="lead">15 soal: 7 pilihan ganda, 3 benar/salah, 3 mencocokkan, dan 2 analisis animasi. Kerjakan dengan tenang, Peneliti.</p></div>
+        <div class="panel" id="evPanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <span class="pill" id="evProg">SOAL 1/15</span>
+            <div class="bar" style="width:180px"><i id="evBar"></i></div>
+          </div>
+          <div id="evBody"></div>
+          <div class="btnrow" style="justify-content:space-between">
+            <button class="btn" id="evPrev"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>SEBELUMNYA</button>
+            <button class="btn primary" id="evNext">LANJUT<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="panel" id="evResult" style="display:none"></div>
+      </section>
+
+      <!-- HASIL -->
+      <section class="page" data-page="hasil">
+        <div class="page-head"><div class="eyebrow">Laporan Akhir</div><h1>HASIL PENELITI</h1></div>
+        <div class="panel">
+          <div class="panel-title">Kesimpulan Otomatis — Apa yang Sudah Kamu Temukan?</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="conclGrid">
+            <div class="panel" style="margin:0;border-left:3px solid var(--cy)">
+              <div class="eyebrow">Gelombang Transversal</div>
+              <p style="margin-top:8px">Arah getaran <strong style="color:var(--cy)">tegak lurus</strong> terhadap arah rambat.</p>
+              <div class="concl-anim"><b class="vib-ud">&#8593;&#8595;</b> GETARAN<br><span class="flow-r">&#8594;&#8594;&#8594;</span> RAMBAT</div>
+              <p class="hint" style="margin-top:10px">Ciri: <b>puncak</b> &amp; <b>lembah</b> &middot; contoh: gelombang pada tali.</p>
+            </div>
+            <div class="panel" style="margin:0;border-left:3px solid var(--am)">
+              <div class="eyebrow amber">Gelombang Longitudinal</div>
+              <p style="margin-top:8px">Arah getaran <strong style="color:var(--am)">sejajar</strong> dengan arah rambat.</p>
+              <div class="concl-anim"><b class="vib-lr">&#8592;&#8594;</b> GETARAN<br><span class="flow-r" style="color:var(--am)">&#8594;&#8594;&#8594;</span> RAMBAT</div>
+              <p class="hint" style="margin-top:10px">Ciri: <b>rapatan</b> &amp; <b>renggangan</b> &middot; contoh: gelombang bunyi.</p>
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px"><label for="reflInp">Refleksi: &ldquo;Ciri apa yang paling membantumu membedakan kedua jenis gelombang?&rdquo;</label>
+            <textarea id="reflInp"></textarea>
+            <button class="btn sm" id="btnRefl" style="margin-top:8px">SIMPAN REFLEKSI</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Dashboard Peneliti</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+            <div>
+              <p><span class="hint">Nama</span><br><b id="hsNama" style="font-size:1.05rem">—</b></p>
+              <p style="margin-top:8px"><span class="hint">Kelas</span><br><b id="hsKelas" style="font-size:1.05rem">—</b></p>
+              <p style="margin-top:14px"><span class="hint">Progres</span></p>
+              <div class="bar" style="height:12px"><i id="hsBar"></i></div>
+              <p class="pill" style="margin-top:8px" id="hsPct">0%</p>
+              <p style="margin-top:14px"><span class="hint">Status</span><br><b id="hsStatus" style="color:var(--am)">MISI BERJALAN</b></p>
+            </div>
+            <div>
+              <ul class="ceklist" id="cekList">
+                <li data-k="materi">Materi</li><li data-k="eksp1">Eksperimen 1</li><li data-k="eksp2">Eksperimen 2</li>
+                <li data-k="analisis">Analisis</li><li data-k="lks">LKS</li><li data-k="tantangan">Tantangan</li><li data-k="evaluasi">Evaluasi</li>
+              </ul>
+            </div>
+            <div style="text-align:center">
+              <div class="hint">Skor Evaluasi</div>
+              <div class="bigscore" id="hsSkor">—</div>
+              <div id="hsKategori" class="hint" style="margin:6px 0 16px">belum mengikuti evaluasi</div>
+              <div id="hsBadges" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>
+            </div>
+          </div>
+          <div class="btnrow" style="margin-top:18px">
+            <button class="btn" data-go="evaluasi">KERJAKAN EVALUASI</button>
+            <button class="btn bad-btn" id="btnHapus" style="border-color:var(--bad);color:var(--bad)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>HAPUS SEMUA DATA</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PENGEMBANG -->
+      <section class="page" data-page="pengembang">
+        <div class="page-head"><div class="eyebrow">Kredit Aplikasi</div><h1>PENGEMBANG</h1>
+          <p class="lead">Laboratorium Maya &ldquo;Misi Gelombang&rdquo; dikembangkan sebagai media pembelajaran interaktif IPA SMP Kelas VIII.</p></div>
+        <div class="panel dev-card">
+          <div class="dev-avatar" id="devAvatar">
+            <img id="devImg" src="https://z-cdn-media.chatglm.cn/files/b001386a-f3ed-4f70-8550-9b53021907dc.jpg?auth_key=1887923669-5b9b8744a15d463789b144ee6a3fbed6-0-51c2d0f19e9d1be00c68e098534a85e4" alt="Foto Pengembang: Wilem Rilexen S P Mulder">
+            <div class="dev-fallback" aria-hidden="true">WR</div>
+          </div>
+          <div class="dev-name">WILEM RILEXEN S P MULDER</div>
+          <div class="dev-cred">S.Pd., M.Pd., Gr</div>
+          <div class="dev-div"></div>
+          <div class="dev-role">GURU IPA — SMP NEGERI 65 MALUKU TENGAH</div>
+          <div style="margin-top:16px"><span class="pill">Pengembang Laboratorium Maya &ldquo;MISI GELOMBANG&rdquo;</span></div>
+          <p class="hint" id="devNote" style="margin-top:18px">Media pembelajaran interaktif untuk topik Gelombang &mdash; kelas VIII Semester Ganjil.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- modal -->
+<div id="modalWrap" role="dialog" aria-modal="true">
+  <div id="modalBox">
+    <div class="mhead"><div id="modalTitle">—</div><button class="btn ghost sm" id="modalClose" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg></button></div>
+    <div class="mbody" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- lembar cetak -->
+<div id="lksSheet"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* =========================================================
+   MISI GELOMBANG — Lab Maya IPA SMP Kelas VIII
+   ========================================================= */
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ICON={check:'<polyline points="20 6 9 17 4 12"/>',x:'<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+ zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'};
+function ic(n,s){return `<svg class="ic" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${ICON[n]||ICON.info}</svg>`;}
+
+/* ---------- STATE ---------- */
+const DEFAULTS={ident:{nama:'',kelas:'',kel:''},mile:{},xp:0,xpLog:{},obsT:['','',''],obsL:['','',''],ana:['','','','',''],
+ lks:{hip:'',t:[null,null,null,null,null],l:[null,null,null,null,null],ana:'',simp:''},refl:'',runs:[],ch:{best:0,done:false},ev:{score:null,done:false}};
+let state=JSON.parse(JSON.stringify(DEFAULTS));
+try{const s=localStorage.getItem('misiGelombang'); if(s) state=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),JSON.parse(s));}catch(e){}
+const save=()=>{try{localStorage.setItem('misiGelombang',JSON.stringify(state));}catch(e){}};
+
+const MILE={started:5,identitas:10,misi:15,tujuan:20,materi:30,eksp1:45,eksp2:60,banding:65,analisis:70,lks:80,galeri:85,tantangan:92,evaluasi:100};
+function progress(){let p=0;for(const k in MILE)if(state.mile[k])p=Math.max(p,MILE[k]);return p;}
+function markMilestone(k){if(!state.mile[k]){state.mile[k]=true;save();updateProgressUI();
+  if(MILE[k]===100||k==='evaluasi')sfx('done');toast(`Progres laboratorium: ${progress()}%`,'ok');}}
+function addXP(n,key,label){if(state.xpLog[key])return;state.xpLog[key]=true;state.xp+=n;save();updateProgressUI();
+  sfx('badge');toast(`+${n} XP — ${label}`,'amber');}
+
+/* ---------- AUDIO (Web Audio) ---------- */
+let AC=null,masterG,musG,sfxG,musTimer=null,musStep=0,musNext=0,musOn=true,sfxOn=true,noiseBuf=null;
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  masterG=AC.createGain();masterG.gain.value=.6;masterG.connect(AC.destination);
+  musG=AC.createGain();musG.gain.value=.55;musG.connect(masterG);
+  sfxG=AC.createGain();sfxG.gain.value=.9;sfxG.connect(masterG);
+  if(AC.state==='suspended')AC.resume();}catch(e){}}
+function tone(f,t0,dur,type='sine',vol=.2,dest){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||sfxG);o.start(t0);o.stop(t0+dur+.05);}
+function sfx(name){if(!AC||!sfxOn)return;const t=AC.currentTime;
+  if(name==='click'){tone(700,t,.06,'square',.08);tone(1050,t+.05,.07,'square',.06);}
+  else if(name==='param'){tone(520,t,.05,'triangle',.1);}
+  else if(name==='start'){[330,440,587].forEach((f,i)=>tone(f,t+i*.09,.14,'sine',.14));}
+  else if(name==='correct'){[523,659,784].forEach((f,i)=>tone(f,t+i*.09,.2,'sine',.16));}
+  else if(name==='wrong'){tone(220,t,.2,'sawtooth',.08);tone(160,t+.14,.28,'sawtooth',.08);}
+  else if(name==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.12,.3,'sine',.15));}
+  else if(name==='badge'){tone(1319,t,.12,'sine',.13);tone(1760,t+.1,.22,'sine',.12);}}
+
+/* ===== MUSIK LATAR CERIA (sekuenser mayor 120 BPM, C–G–Am–F) ===== */
+const MF={C4:261.63,D4:293.66,E4:329.63,G4:392.00,A4:440.00,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880.00,C6:1046.50};
+const MCHORD=[[261.63,329.63,392],[196.00,246.94,293.66],[220.00,261.63,329.63],[174.61,220.00,261.63]];
+const MBASS=[130.81,98.00,110.00,87.31];
+const MEL=[
+ MF.E5,0,MF.G5,0,MF.C6,0,MF.G5,0, MF.A5,0,MF.G5,0,MF.E5,0,MF.D5,0,
+ MF.G5,0,MF.D5,0,MF.E5,0,MF.G5,0, MF.A5,0,MF.G5,0,MF.E5,0,MF.D5,0,
+ MF.C5,0,MF.E5,0,MF.A5,0,MF.E5,0, MF.G5,0,MF.E5,0,MF.C5,0,MF.A4,0,
+ MF.A4,0,MF.C5,0,MF.D5,0,MF.C5,0, MF.A4,0,MF.C5,0,MF.D5,0,MF.E5,0];
+function hatTick(t,vol){if(!AC)return;
+  if(!noiseBuf){const len=Math.floor(AC.sampleRate*.06);noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+    const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}
+  const src=AC.createBufferSource();src.buffer=noiseBuf;
+  const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=6500;
+  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+  src.connect(f);f.connect(g);g.connect(musG);src.start(t);src.stop(t+.07);}
+function schedStep(s,t){
+  const bar=Math.floor(s/16)%4,pos=s%16;
+  if(pos===0||pos===8)tone(MBASS[bar],t,.3,'triangle',.11,musG);
+  if(pos===6)tone(MBASS[bar]*1.5,t,.18,'triangle',.06,musG);
+  if(pos===0)MCHORD[bar].forEach(f=>tone(f,t,1.1,'sine',.035,musG));
+  if(pos===10)MCHORD[bar].forEach(f=>tone(f*2,t,.45,'sine',.013,musG));
+  const m=MEL[s%64];if(m)tone(m,t,.22,'triangle',.085,musG);
+  if(s%4===2)hatTick(t,.045);}
+function startMusic(){if(!AC||musTimer)return;musNext=AC.currentTime+.1;
+  musTimer=setInterval(()=>{if(!musOn){musNext=AC.currentTime+.1;return;}
+    const step=60/120/4;
+    while(musNext<AC.currentTime+.18){schedStep(musStep,musNext);musStep++;musNext+=step;}},30);}
+ $('tglMusik').addEventListener('click',e=>{musOn=!musOn;e.currentTarget.classList.toggle('on',musOn);e.currentTarget.setAttribute('aria-checked',musOn);});
+ $('tglSfx').addEventListener('click',e=>{sfxOn=!sfxOn;e.currentTarget.classList.toggle('on',sfxOn);e.currentTarget.setAttribute('aria-checked',sfxOn);});
+ $('rngVol').addEventListener('input',e=>{if(masterG)masterG.gain.value=e.target.value/100;});
+ $('btnAudio').addEventListener('click',()=>{$('audioPop').classList.toggle('open');sfx('click');});
+document.addEventListener('click',e=>{if(!$('audioPop').contains(e.target)&&e.target!==$('btnAudio'))$('audioPop').classList.remove('open');});
+
+/* ---------- LAYAR PENUH ---------- */
+const ICON_MAX='<svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+const ICON_MIN='<svg class="ic" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+function toggleFS(){sfx('click');
+  const cur=document.fullscreenElement||document.webkitFullscreenElement;
+  if(cur){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req){toast('Browser ini tidak mendukung layar penuh. Coba tombol F11.','bad');return;}
+  const p=req.call(el);if(p&&p.catch)p.catch(()=>toast('Gagal mengaktifkan layar penuh.','bad'));}
+ $('btnFS').addEventListener('click',toggleFS);
+['fullscreenchange','webkitfullscreenchange'].forEach(evName=>document.addEventListener(evName,()=>{
+  const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  $('btnFS').innerHTML=fs?ICON_MIN:ICON_MAX;
+  $('btnFS').setAttribute('aria-label',fs?'Keluar layar penuh':'Layar penuh');
+  $('btnFS').title=fs?'Keluar layar penuh (F)':'Layar penuh (F)';
+  if(fs)toast('Mode layar penuh aktif. Tekan F untuk keluar.','ok');}));
+document.addEventListener('keydown',e=>{
+  if((e.key==='f'||e.key==='F')&&!e.target.matches('input,textarea,select')&&!e.ctrlKey&&!e.metaKey)toggleFS();});
+
+/* ---------- TOAST & MODAL ---------- */
+function toast(msg,type=''){const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=ic(type==='ok'?'check':type==='bad'?'x':type==='amber'?'zap':'info')+`<div>${msg}</div>`;
+  $('toasts').appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),350);},3200);}
+let modalZoom=null;
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modalWrap').classList.add('open');}
+function closeModal(){$('modalWrap').classList.remove('open');modalZoom=null;}
+ $('modalClose').addEventListener('click',()=>{sfx('click');closeModal();});
+ $('modalWrap').addEventListener('click',e=>{if(e.target===$('modalWrap'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function confirmModal(title,html,yes,cb){openModal(title,html+`<div class="btnrow" style="justify-content:flex-end;margin-top:18px">
+  <button class="btn" id="cmNo">BATAL</button><button class="btn" id="cmYes" style="background:var(--bad);border-color:var(--bad);color:#2a0b07">${yes}</button></div>`);
+  $('cmNo').onclick=()=>closeModal();$('cmYes').onclick=()=>{closeModal();cb();};}
+
+/* ---------- NAVIGASI ---------- */
+const NAV=[['beranda','Beranda','<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>'],
+ ['panduan','Panduan Penggunaan','<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>'],
+ ['tujuan','Tujuan Pembelajaran','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'],
+ ['materi','Materi','<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'],
+ ['lab','Laboratorium','<path d="M4.5 3h15M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3M6 14h12"/>'],
+ ['analisis','Analisis Data','<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-9"/>'],
+ ['lks','LKS Digital','<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>'],
+ ['galeri','Visualisasi 3D','<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'],
+ ['tantangan','Tantangan','<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>'],
+ ['evaluasi','Evaluasi','<path d="M3 7l2 2 4-4"/><path d="M3 17l2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'],
+ ['hasil','Hasil Belajar','<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>'],
+ ['---'],
+ ['pengembang','Pengembang','<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>']];
+let navN=0;
+ $('navList').innerHTML=NAV.map(n=>n[0]==='---'?'<div class="nav-div" role="separator"></div>'
+ :`<button class="nav-item" data-page="${n[0]}"><span class="n">${String(++navN).padStart(2,'0')}</span><svg class="ic" viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
+const TITLES={beranda:'Beranda',panduan:'Panduan Penggunaan',misi:'Misi Laboratorium',tujuan:'Tujuan Pembelajaran',materi:'Materi',lab:'Laboratorium',analisis:'Analisis Data',lks:'LKS Digital',galeri:'Galeri 3D Gelombang',tantangan:'Tantangan Detektif',evaluasi:'Evaluasi Akhir',hasil:'Hasil Belajar',pengembang:'Pengembang'};
+let curPage='beranda';
+function go(p){curPage=p;sfx('click');
+  document.querySelectorAll('#pages .page').forEach(s=>s.style.display='none');
+  const sec=document.querySelector(`#pages .page[data-page="${p}"]`);if(sec){sec.style.display='block';sec.style.animation='none';void sec.offsetWidth;sec.style.animation='';}
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  $('topTitle').textContent=TITLES[p]||p;$('sidebar').classList.remove('open');$('backdrop').classList.remove('show');
+  window.scrollTo({top:0});
+  requestAnimationFrame(()=>{if(p==='analisis')renderAnalisis();if(p==='hasil')renderHasil();if(p==='galeri')initGal();if(p==='evaluasi')renderEv();});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
+ $('navList').addEventListener('click',e=>{const b=e.target.closest('.nav-item');if(b)go(b.dataset.page);});
+ $('btnMenu').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('backdrop').classList.toggle('show');});
+ $('backdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('backdrop').classList.remove('show');});
+function updateProgressUI(){const p=progress();$('sbProg').style.width=p+'%';$('sbProgPct').textContent=p+'%';
+  $('topProg').style.width=p+'%';$('topProgPct').textContent=p+'%';$('sbXP').textContent=state.xp+' XP';$('topXP').textContent=state.xp+' XP';refreshMisi();}
+
+/* ---------- LANDING ---------- */
+let heroT=0;
+function drawHero(dt){heroT+=dt;const cv=$('heroCv');if(!fitCanvas(cv))return;const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(58,96,104,.18)';ctx.lineWidth=1;const hy=H*.72;
+  for(let i=0;i<=14;i++){const x=(i/14)*W;ctx.beginPath();ctx.moveTo(W/2+(x-W/2)*.35,hy);ctx.lineTo(x,H);ctx.stroke();}
+  for(let i=1;i<=6;i++){const y=hy+(H-hy)*Math.pow(i/6,1.7);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(70,120,128,.35)';ctx.beginPath();ctx.moveTo(0,hy);ctx.lineTo(W,hy);ctx.stroke();
+  for(let i=0;i<26;i++){const x=(i*137+heroT*12*(1+i%3))%W,y=(i*89)%(H*.7),a=.12+.1*Math.sin(heroT+i);
+    ctx.fillStyle=`rgba(140,210,205,${a})`;ctx.fillRect(x,y,2,2);}
+  const panels=[{x:W*.60,y:H*.16,w:W*.33,h:H*.30,c:'#35d8c9',kind:'T'},{x:W*.60,y:H*.52,w:W*.33,h:H*.30,c:'#f5a83c',kind:'L'}];
+  panels.forEach(p=>{ctx.strokeStyle=p.c+'55';ctx.lineWidth=1;ctx.strokeRect(p.x,p.y,p.w,p.h);
+    ctx.strokeStyle=p.c+'22';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(p.x,p.y+p.h*i/4);ctx.lineTo(p.x+p.w,p.y+p.h*i/4);ctx.stroke();}
+    ctx.fillStyle='#93adb3';ctx.font='9px IBM Plex Mono';
+    ctx.fillText(p.kind==='T'?'SIMULASI // TRANSVERSAL':'SIMULASI // LONGITUDINAL',p.x+8,p.y+14);
+    ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.beginPath();const mid=p.y+p.h*.58,n=64;
+    for(let i=0;i<=n;i++){const u=i/n,xx=p.x+8+u*(p.w-16);
+      let yy;
+      if(p.kind==='T'){yy=mid-14*Math.sin(2*Math.PI*(u*2.2-heroT*.5));}
+      else{const d=7*Math.sin(2*Math.PI*(u*2.2-heroT*.5));yy=mid;const px=xx+d;i===0?ctx.moveTo(px,yy):ctx.lineTo(px,yy);
+        if(i===n){ctx.stroke();ctx.beginPath();
+          for(let j=0;j<=n;j++){const u2=j/n,x2=p.x+8+u2*(p.w-16);const d2=7*Math.sin(2*Math.PI*(u2*2.2-heroT*.5));
+            ctx.moveTo(x2+d2-2,mid-9);ctx.lineTo(x2+d2+2,mid+9);}ctx.lineWidth=1;ctx.stroke();ctx.lineWidth=2;return;}}
+      i===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}
+    ctx.stroke();});
+}
+ $('btnStart').addEventListener('click',()=>{initAudio();sfx('click');markMilestone('started');pendingTarget='misi';
+  $('pgLanding').classList.add('dive');setTimeout(()=>{$('pgLanding').classList.add('hidden');$('pgLanding').classList.remove('dive');showIdent();},820);});
+ $('btnLearn').addEventListener('click',()=>{initAudio();sfx('click');markMilestone('started');pendingTarget='materi';
+  $('pgLanding').classList.add('dive');setTimeout(()=>{$('pgLanding').classList.add('hidden');$('pgLanding').classList.remove('dive');showIdent();},820);});
+ $('btnGuide').addEventListener('click',()=>{initAudio();sfx('click');markMilestone('started');pendingTarget='panduan';
+  $('pgLanding').classList.add('dive');setTimeout(()=>{$('pgLanding').classList.add('hidden');$('pgLanding').classList.remove('dive');showIdent();},820);});
+function showIdent(){if(state.ident.nama){enterShell();return;}$('pgIdent').classList.remove('hidden');}
+let pendingTarget='misi';
+ $('idForm').addEventListener('submit',e=>{e.preventDefault();
+  const nm=$('inpNama').value.trim(),kl=$('inpKelas').value.trim();
+  if(!nm||!kl){$('identErr').classList.add('show');sfx('wrong');return;}
+  state.ident={nama:nm,kelas:kl,kel:$('inpKel').value.trim()};save();markMilestone('identitas');
+  sfx('start');enterShell();toast(`Selamat datang, Peneliti <b>${nm}</b>!`,'ok');});
+function enterShell(){startMusic();$('pgIdent').classList.add('hidden');$('shell').style.display='grid';
+  $('sbName').textContent=state.ident.nama;$('sbClass').textContent='Kelas '+state.ident.kelas+(state.ident.kel?' · '+state.ident.kel:'');
+  $('brNama').textContent=`Selamat datang, Peneliti ${state.ident.nama}!`;
+  $('lkNama').value=state.ident.nama;$('lkKelas').value=state.ident.kelas;$('lkKel').value=state.ident.kel;
+  updateProgressUI();buildBrMap();go(pendingTarget||'misi');}
+if(state.ident.nama){startMusicPending();}
+function startMusicPending(){
+  const once=()=>{initAudio();startMusic();document.removeEventListener('pointerdown',once);};
+  document.addEventListener('pointerdown',once);}
+
+/* ---------- BERANDA (shell) ---------- */
+const FLOW=[['materi','Materi'],['eksp1','Eksperimen 01'],['eksp2','Eksperimen 02'],['banding','Perbandingan'],['analisis','Analisis'],['lks','LKS'],['galeri','Galeri 3D'],['tantangan','Tantangan'],['evaluasi','Evaluasi']];
+function buildBrMap(){$('brMap').innerHTML=FLOW.map(f=>`<div class="mcard" style="padding:12px 16px"><div class="num" style="font-size:.95rem">${state.mile[f[0]]?'&#10003;':'&#9675;'}</div><div><h3 style="font-size:.92rem">${f[1]}</h3></div><div class="st ${state.mile[f[0]]?'done':''}">${state.mile[f[0]]?'SELESAI':'TERBUKA'}</div></div>`).join('');}
+ $('btnLanjutMisi').addEventListener('click',()=>go(state.mile.eksp1?'lab':'misi'));
+let brT=0;
+function drawBr(dt){brT+=dt;const cv=$('brCv');if(!fitCanvas(cv))return;const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);
+  const draw=(y0,c,kind)=>{ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<=80;i++){const u=i/80,x=14+u*(W-28);let px,py=y0;
+      if(kind==='T'){py=y0-16*Math.sin(2*Math.PI*(u*2.4-brT*.55));px=x;}else{px=x+9*Math.sin(2*Math.PI*(u*2.4-brT*.55));}
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.stroke();
+    if(kind==='L'){ctx.lineWidth=1;ctx.beginPath();
+      for(let i=0;i<=60;i++){const u=i/60,x=14+u*(W-28);const px=x+9*Math.sin(2*Math.PI*(u*2.4-brT*.55));
+        ctx.moveTo(px-1.5,y0-11);ctx.lineTo(px+1.5,y0+11);}ctx.stroke();}};
+  draw(H*.32,'#35d8c9','T');draw(H*.72,'#f5a83c','L');}
+
+/* ---------- MISI ---------- */
+ $('btnSelidik').addEventListener('click',()=>{markMilestone('misi');sfx('start');
+  $('misiStatus').innerHTML='&nbsp;SEDANG BERLANGSUNG';toast('Penyelidikan dimulai. Fokus, Peneliti!','ok');go('tujuan');});
+function refreshMisi(){const s=state.mile;
+  const set=(id,ok)=>{const el=$(id);if(el){el.textContent=ok?'SELESAI':'BELUM';el.classList.toggle('done',!!ok);}};
+  set('stM1',s.eksp1);set('stM2',s.eksp1&&s.eksp2);set('stM3',s.eksp2);
+  const st=$('misiStatus');if(st)st.innerHTML=s.eksp2?'&nbsp;SELESAI':(s.misi?'&nbsp;SEDANG BERLANGSUNG':'&nbsp;BELUM DIMULAI');}
+ $('btnKeMateri').addEventListener('click',()=>{markMilestone('tujuan');go('materi');});
+
+/* ---------- MATERI ---------- */
+document.querySelectorAll('[data-acc] .acc-h').forEach(h=>h.addEventListener('click',()=>{
+  const acc=h.closest('.acc');acc.classList.toggle('open');h.setAttribute('aria-expanded',acc.classList.contains('open'));sfx('click');}));
+let matT=0;
+function drawMat(dt){matT+=dt;
+  const t=$('matTCv');if(fitCanvas(t)){const ctx=t.getContext('2d'),W=t.clientWidth,H=t.clientHeight;ctx.clearRect(0,0,W,H);
+    ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(120,150,155,.4)';ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#35d8c9';ctx.lineWidth=2.5;ctx.beginPath();
+    for(let i=0;i<=100;i++){const u=i/100,x=u*W,y=H/2-(H*.3)*Math.sin(2*Math.PI*(u*2.2-matT*.4));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    ctx.fillStyle='#35d8c9';ctx.font='700 10px IBM Plex Mono';ctx.fillText('PUNCAK',W*.24,H*.16);ctx.fillText('LEMBANG',W*.46,H*.9);
+    ctx.strokeStyle='rgba(53,216,201,.5)';ctx.beginPath();ctx.moveTo(W*.26,H*.2);ctx.lineTo(W*.28,H*.2);ctx.stroke();}
+  const l=$('matLCv');if(fitCanvas(l)){const ctx=l.getContext('2d'),W=l.clientWidth,H=l.clientHeight;ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(120,150,155,.35)';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
+    ctx.lineWidth=1.5;const n=54;
+    for(let i=0;i<=n;i++){const u=i/n,x0=14+u*(W-28);const x=x0+(W*.035)*Math.sin(2*Math.PI*(u*2.2-matT*.4));
+      ctx.strokeStyle='#f5a83c';ctx.beginPath();ctx.moveTo(x-1.5,H/2-16);ctx.lineTo(x+1.5,H/2+16);ctx.stroke();}
+    ctx.fillStyle='#f5a83c';ctx.font='700 10px IBM Plex Mono';ctx.fillText('RAPATAN',W*.18,H*.25);ctx.fillText('RENGGANGAN',W*.52,H*.25);}}
+ $('btnMateriDone').addEventListener('click',()=>{markMilestone('materi');toast('Materi selesai. Saatnya eksperimen sungguhan!','ok');go('lab');});
+
+/* ---------- KANVAS UTIL ---------- */
+function fitCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return false;const W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);return true;}
+function bench(ctx,W,H){ctx.fillStyle='#0b161c';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(60,95,104,.12)';ctx.lineWidth=1;
+  for(let y=40;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(let x=30;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.strokeStyle='rgba(80,125,135,.4)';ctx.beginPath();ctx.moveTo(0,H-26);ctx.lineTo(W,H-26);ctx.stroke();}
+function arrow(ctx,x1,y1,x2,y2,c,w=2.4){const a=Math.atan2(y2-y1,x2-x1);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.42),y2-9*Math.sin(a-.42));
+  ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a+.42),y2-9*Math.sin(a+.42));ctx.stroke();}
+function chevrons(ctx,x0,x1,y,off,c){ctx.strokeStyle=c;ctx.lineWidth=2.6;ctx.lineCap='round';
+  const gap=26;let x=x0+((off)%gap);
+  while(x<x1){ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x,y);ctx.lineTo(x-6,y+6);ctx.stroke();x+=gap;}}
+
+/* ---------- LAB: TABS ---------- */
+let labTab='t';
+function setTab(t){labTab=t;['T','L','C'].forEach(k=>{$('tab'+k).classList.toggle('active',k.toLowerCase()===t);
+  $('pane'+k).classList.toggle('active',k.toLowerCase()===t);
+  $('tab'+k).setAttribute('aria-selected',k.toLowerCase()===t);});sfx('click');}
+ $('tabT').addEventListener('click',()=>setTab('t'));$('tabL').addEventListener('click',()=>setTab('l'));$('tabC').addEventListener('click',()=>setTab('c'));
+
+/* ---------- SIM TRANSVERSAL ---------- */
+const simT={amp:60,f:1.5,lam:2,v:3,t:0,running:false,vib:false,prop:false,L:8,
+  h1:2.0,h2:4.0,drag:null,obsIdx:18,cur:null,lastSamp:0};
+const simL={amp:60,f:1.5,v:3,t:0,running:false,vib:false,prop:false,L:8,mx:null,my:null,cur:null,lastSamp:0};
+function simTDisp(){const k=2*Math.PI/simT.lam,om=2*Math.PI*simT.f,A=simT.amp/100*0.35;
+  return A*Math.sin(k*(simT.obsIdx/47*simT.L)-om*simT.t);}
+function simLDisp(){const lam=simL.v/simL.f,k=2*Math.PI/lam,om=2*Math.PI*simL.f,A=simL.amp/100*0.35;
+  return A*Math.sin(k*(26/53*simL.L)-om*simL.t);}
+function uiT(){const f1=v=>v.toFixed(1);
+  $('sTAmp').value=simT.amp;$('sTF').value=f1(simT.f);$('sTLam').value=f1(simT.lam);$('sTV').value=f1(simT.v);
+  $('vTAmp').textContent=simT.amp+' %';$('vTF').textContent=f1(simT.f)+' Hz';$('vTLam').textContent=f1(simT.lam)+' m';$('vTV').textContent=f1(simT.v)+' m/s';
+  $('roTAmp').textContent=simT.amp+' %';$('roTF').textContent=f1(simT.f)+' Hz';$('roTLam').textContent=f1(simT.lam)+' m';$('roTV').textContent=f1(simT.v)+' m/s';}
+ $('sTAmp').addEventListener('input',e=>{simT.amp=+e.target.value;uiT();sfx('param');
+  $('fbT').innerHTML=`Amplitudo = <b>${simT.amp} %</b> — amplitudo mempengaruhi tinggi puncak, bukan kecepatan rambat.`;});
+ $('sTF').addEventListener('input',e=>{simT.f=+e.target.value;simT.lam=clamp(simT.v/simT.f,.5,5);simT.v=simT.lam*simT.f;uiT();sfx('param');
+  $('fbT').innerHTML=`Frekuensi = <b>${simT.f.toFixed(1)} Hz</b> — karena v tetap, panjang gelombang menyesuaikan: λ = v/f = <b>${simT.lam.toFixed(2)} m</b>.`;});
+ $('sTV').addEventListener('input',e=>{simT.v=+e.target.value;simT.lam=clamp(simT.v/simT.f,.5,5);uiT();sfx('param');
+  $('fbT').innerHTML=`Cepat rambat = <b>${simT.v.toFixed(1)} m/s</b> — dengan f tetap, λ = v/f = <b>${simT.lam.toFixed(2)} m</b>. Gelombang berjalan lebih jauh tiap getaran!`;});
+ $('sTLam').addEventListener('input',e=>{simT.lam=+e.target.value;simT.v=clamp(simT.lam*simT.f,.5,10);simT.lam=simT.v/simT.f;uiT();sfx('param');
+  $('fbT').innerHTML=`Panjang gelombang = <b>${simT.lam.toFixed(2)} m</b> — v = λ × f = <b>${simT.v.toFixed(2)} m/s</b>. Perhatikan jarak antar-puncak pada tali!`;});
+ $('btnTRun').addEventListener('click',()=>{simT.running=true;simT.cur={type:'T',A:simT.amp,f:simT.f,lam:simT.lam,v:simT.v,series:[]};sfx('start');
+  $('fbT').innerHTML='<b>Eksperimen dimulai…</b> Amati partikel putih: naik-turun di sekitar garis keseimbangannya.';});
+ $('btnTPause').addEventListener('click',()=>{simT.running=false;commitRun(simT);sfx('click');
+  $('fbT').innerHTML='Eksperimen dijeda. Data percobaan telah direkam di <b>Analisis Data</b>.';});
+ $('btnTReset').addEventListener('click',()=>{simT.running=false;simT.t=0;commitRun(simT);
+  Object.assign(simT,{amp:60,f:1.5,lam:2,v:3,h1:2,h2:4});uiT();swR();sfx('click');
+  $('fbT').innerHTML='Eksperimen <b>direset</b> ke kondisi awal. Semua parameter kembali ke nilai awal.';});
+ $('tgTVib').addEventListener('click',e=>{simT.vib=!simT.vib;e.currentTarget.classList.toggle('on',simT.vib);sfx('click');
+  $('fbT').innerHTML=simT.vib?'Panah <b>arah getaran (↑↓)</b> ditampilkan di sekitar partikel pengamat.':'Panah arah getaran disembunyikan.';});
+ $('tgTProp').addEventListener('click',e=>{simT.prop=!simT.prop;e.currentTarget.classList.toggle('on',simT.prop);sfx('click');
+  $('fbT').innerHTML=simT.prop?'Panah <b>arah rambat (→→→)</b> ditampilkan. Perhatikan: rambat ke kanan, getar ke atas-bawah!':'Panah arah rambat disembunyikan.';});
+ $('btnTZoom').addEventListener('click',()=>openZoom('T'));
+function commitRun(sim){if(sim.cur&&sim.cur.series.length>10){state.runs.push(sim.cur);if(state.runs.length>6)state.runs.shift();save();}sim.cur=null;}
+function openZoom(kind){modalZoom={kind,t:0};
+  openModal(kind==='T'?'GERAK PARTIKEL — TRANSVERSAL':'GERAK PARTIKEL — LONGITUDINAL',
+   `<canvas id="cvZoom" class="sim" style="height:280px"></canvas>
+    <p class="hint" style="margin-top:12px">${kind==='T'
+      ?'Partikel hanya bergerak <b>naik–turun</b> (tegak lurus) sementara pola gelombang merambat <b>ke kanan</b>. Partikel TIDAK ikut berpindah!'
+      :'Partikel hanya bergerak <b>maju–mundur</b> (sejajar) di sekitar titik keseimbangannya, searah dengan rambatan pola <b>ke kanan</b>.'}</p>`);
+  sfx('start');}
+function drawZoom(dt){const cv=$('cvZoom');if(!cv||!fitCanvas(cv))return;modalZoom.t+=dt;
+  const ctx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,mid=H/2,cx=W/2;
+  bench(ctx,W,H);const om=2*Math.PI*1.2,A=Math.min(H*.28,70);
+  const off=A*Math.sin(2*Math.PI*1.2*modalZoom.t);
+  ctx.strokeStyle='rgba(140,170,175,.5)';ctx.setLineDash([5,6]);
+  ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();
+  if(modalZoom.kind==='T'){ctx.beginPath();ctx.moveTo(cx,mid);ctx.lineTo(cx,mid-A-26);ctx.stroke();}
+  else{ctx.beginPath();ctx.moveTo(cx-A-34,mid);ctx.lineTo(cx+A+34,mid);ctx.stroke();}
+  ctx.setLineDash([]);
+  arrow(ctx,cx+30,60,cx+150,60,'#35d8c9');ctx.fillStyle='#35d8c9';ctx.font='700 11px IBM Plex Mono';ctx.fillText('ARAH RAMBAT',cx+34,48);
+  if(modalZoom.kind==='T'){arrow(ctx,cx-140,mid+40,cx-140,mid-46,'#fff');ctx.fillStyle='#fff';ctx.fillText('ARAH GETARAN',cx-196,mid+64);}
+  else{arrow(ctx,cx-150,mid-52,cx-58,mid-52,'#fff');arrow(ctx,cx-58,mid-52,cx-150,mid-52,'#fff');ctx.fillStyle='#fff';ctx.fillText('ARAH GETARAN',cx-150,mid-64);}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx+(modalZoom.kind==='T'?0:off),mid+(modalZoom.kind==='T'?-off:0),12,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();
+  for(let i=0;i<=60;i++){const tt=modalZoom.t-(60-i)*.03,o=A*Math.sin(2*Math.PI*1.2*tt);
+    const x=cx+(modalZoom.kind==='T'?0:o),y=mid-(modalZoom.kind==='T'?o:0);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();}
+
+// ruler drag
+const cvT=$('cvT');
+cvT.addEventListener('pointerdown',e=>{const r=cvT.getBoundingClientRect(),x=e.clientX-r.left;
+  const ppm=r.width/simT.L;
+  if(Math.abs(x-simT.h1*ppm)<16)simT.drag=1;else if(Math.abs(x-simT.h2*ppm)<16)simT.drag=2;
+  if(simT.drag)cvT.setPointerCapture(e.pointerId);});
+cvT.addEventListener('pointermove',e=>{if(!simT.drag)return;const r=cvT.getBoundingClientRect();
+  const m=clamp((e.clientX-r.left)/r.width*simT.L,0,simT.L);
+  if(simT.drag===1)simT.h1=m;else simT.h2=m;uiRuler();});
+cvT.addEventListener('pointerup',()=>simT.drag=null);
+function uiRuler(){const d=Math.abs(simT.h2-simT.h1);
+  $('rlT1').textContent=simT.h1.toFixed(2)+' m';$('rlT2').textContent=simT.h2.toFixed(2)+' m';$('rlTd').textContent=d.toFixed(2)+' m';
+  const note=$('rlNote');
+  if(Math.abs(d-simT.lam)<0.12){note.innerHTML=`<span style="color:var(--ok)">&#10003; Jarak A–B ≈ λ = ${simT.lam.toFixed(2)} m. Jarak antara dua puncak = panjang gelombang (λ)!</span>`;}
+  else note.textContent=`Selisih dengan λ (${simT.lam.toFixed(2)} m): ${(d-simT.lam).toFixed(2)} m — coba tempatkan A dan B tepat di dua puncak berurutan.`;}
+function drawSimT(){const cv=$('cvT');if(!fitCanvas(cv))return;const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight,mid=H*.52;bench(ctx,W,H);
+  const ppm=W/simT.L,k=2*Math.PI/simT.lam,om=2*Math.PI*simT.f,A=simT.amp/100*H*.3;
+  ctx.setLineDash([5,6]);ctx.strokeStyle='rgba(140,170,175,.45)';ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();ctx.setLineDash([]);
+  if(simT.prop){chevrons(ctx,W*.36,W*.64,26,(simT.t*60)%26,'#35d8c9');
+    ctx.fillStyle='#35d8c9';ctx.font='700 10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('ARAH RAMBAT',W*.5,14);ctx.textAlign='left';}
+  ctx.strokeStyle='#35d8c9';ctx.lineWidth=2.5;ctx.beginPath();
+  for(let px=0;px<=W;px+=2){const x=px/ppm;const y=A*Math.sin(k*x-om*simT.t);const py=mid-y;
+    px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();
+  for(let i=0;i<48;i++){const x=i/47*simT.L,y=A*Math.sin(k*x-om*simT.t);
+    ctx.fillStyle='#bfeee9';ctx.beginPath();ctx.arc(x*ppm,mid-y,i===simT.obsIdx?0:3,0,7);if(i!==simT.obsIdx)ctx.fill();}
+  const ox=simT.obsIdx/47*simT.L,oy=mid-A*Math.sin(k*ox-om*simT.t);
+  ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.moveTo(ox*ppm,mid);ctx.lineTo(ox*ppm,oy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox*ppm,oy,6.5,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ox*ppm,oy,11,0,7);ctx.stroke();
+  if(simT.vib){const vx=ox*ppm;arrow(ctx,vx-46,oy+34,vx-46,oy-40,'#fff');arrow(ctx,vx-46,oy-34,vx-46,oy+40,'rgba(255,255,255,.45)',1.8);
+    ctx.save();ctx.translate(vx-52,H-46);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.font='700 10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('ARAH GETARAN',0,0);ctx.restore();}
+  ctx.font='700 10px IBM Plex Mono';
+  for(let n=0;n<10;n++){const xp=simT.lam*(n+.25)+simT.v*simT.t,xl=simT.lam*(n+.75)+simT.v*simT.t;
+    if(xp>0.9&&xp<simT.L-1.1){ctx.fillStyle='#35d8c9';ctx.strokeStyle='rgba(53,216,201,.5)';ctx.beginPath();ctx.moveTo(xp*ppm,mid-A-8);ctx.lineTo(xp*ppm,mid-A-22);ctx.stroke();ctx.fillText('PUNCAK',xp*ppm-26,mid-A-28);}
+    if(xl>0.9&&xl<simT.L-1.1){ctx.fillStyle='#8fd8d0';ctx.strokeStyle='rgba(53,216,201,.35)';ctx.beginPath();ctx.moveTo(xl*ppm,mid+A+8);ctx.lineTo(xl*ppm,mid+A+22);ctx.stroke();ctx.fillText('LEMBANG',xl*ppm-28,mid+A+36);break;}}
+  const ry=44;ctx.setLineDash([4,4]);
+  [[simT.h1,'A'],[simT.h2,'B']].forEach(([h,l])=>{const x=h*ppm;ctx.strokeStyle='#ffd166';ctx.beginPath();ctx.moveTo(x,ry);ctx.lineTo(x,H-30);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.moveTo(x-7,ry-12);ctx.lineTo(x+7,ry-12);ctx.lineTo(x,ry);ctx.closePath();ctx.fill();
+    ctx.font='700 11px IBM Plex Mono';ctx.fillText(l,x-4,ry-18);ctx.setLineDash([4,4]);});
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,209,102,.8)';ctx.lineWidth=1.5;
+  const xa=simT.h1*ppm,xb=simT.h2*ppm;
+  ctx.beginPath();ctx.moveTo(xa,ry+8);ctx.lineTo(xb,ry+8);ctx.stroke();
+  ctx.fillStyle='#ffd166';ctx.font='600 11px IBM Plex Mono';ctx.fillText('|Δ| = '+Math.abs(simT.h2-simT.h1).toFixed(2)+' m',(xa+xb)/2-42,ry+24);}
+
+/* stopwatch */
+let sw={run:false,t0:0,acc:0};
+function swR(){sw={run:false,t0:0,acc:0};$('swTVal').textContent='0.00 s';$('swRes').textContent='—';$('swV').textContent='—';$('btnTSw').textContent='MULAI STOPWATCH';}
+ $('btnTSw').addEventListener('click',()=>{sfx('click');
+  if(!sw.run){sw.run=true;sw.t0=performance.now();$('btnTSw').textContent='BERHENTI';}
+  else{sw.run=false;sw.acc+=(performance.now()-sw.t0)/1000;sw.t0=0;$('btnTSw').textContent='MULAI STOPWATCH';}});
+ $('btnTSwR').addEventListener('click',()=>{swR();sfx('click');});
+ $('btnTCalc').addEventListener('click',()=>{sfx('param');const t=sw.acc;if(t<=0){toast('Jalankan stopwatch dulu, ya!','bad');return;}
+  const n=clamp(+$('inpTn').value||3,1,60);const f=n/t;
+  $('swRes').textContent=f.toFixed(2)+' Hz';$('swV').textContent=(simT.lam*f).toFixed(2)+' m/s';
+  $('fbT').innerHTML=`Hasil ukur: <b>f = n/t = ${n}/${t.toFixed(2)} s = ${f.toFixed(2)} Hz</b> dan <b>v = λ × f = ${(simT.lam*f).toFixed(2)} m/s</b>. Bandingkan dengan alat ukur di atas!`;});
+function swTick(){if(sw.run)$('swTVal').textContent=(sw.acc+(performance.now()-sw.t0)/1000).toFixed(2)+' s';}
+
+/* observasi T */
+ $('btnTObs').addEventListener('click',()=>{const v=[$('oT1').value.trim(),$('oT2').value.trim(),$('oT3').value.trim()];
+  if(v.some(x=>!x)){toast('Isi ketiga pertanyaan observasi dulu, ya.','bad');sfx('wrong');return;}
+  state.obsT=v;save();markMilestone('eksp1');addXP(20,'eksp1','Eksperimen 01 selesai');sfx('done');
+  toast('Hasil pengamatan transversal tersimpan. Lanjut ke <b>Eksperimen 02</b>!','ok');go2IfLab();});
+function go2IfLab(){setTimeout(()=>{if(curPage==='lab')setTab('l');},600);}
+
+/* ---------- SIM LONGITUDINAL ---------- */
+function uiL(){$('sLAmp').value=simL.amp;$('sLF').value=simL.f.toFixed(1);$('sLV').value=simL.v.toFixed(1);
+  $('vLAmp').textContent=simL.amp+' %';$('vLF').textContent=simL.f.toFixed(1)+' Hz';$('vLV').textContent=simL.v.toFixed(1)+' m/s';
+  $('roLAmp').textContent=simL.amp+' %';$('roLF').textContent=simL.f.toFixed(1)+' Hz';
+  $('roLLam').textContent=(simL.v/simL.f).toFixed(2)+' m';$('roLV').textContent=simL.v.toFixed(2)+' m/s';}
+ $('sLAmp').addEventListener('input',e=>{simL.amp=+e.target.value;uiL();sfx('param');
+  $('fbL').innerHTML=`Amplitudo = <b>${simL.amp} %</b> — rapatan dan renggangan akan makin terlihat jelas.`;});
+ $('sLF').addEventListener('input',e=>{simL.f=+e.target.value;uiL();sfx('param');
+  $('fbL').innerHTML=`Frekuensi = <b>${simL.f.toFixed(1)} Hz</b> — dengan v tetap, λ = v/f = <b>${(simL.v/simL.f).toFixed(2)} m</b>.`;});
+ $('sLV').addEventListener('input',e=>{simL.v=+e.target.value;uiL();sfx('param');
+  $('fbL').innerHTML=`Cepat rambat = <b>${simL.v.toFixed(1)} m/s</b> — λ = v/f = <b>${(simL.v/simL.f).toFixed(2)} m</b>. Perhatikan rapatan berjalan makin cepat!`;});
+ $('btnLRun').addEventListener('click',()=>{simL.running=true;simL.cur={type:'L',A:simL.amp,f:simL.f,lam:simL.v/simL.f,v:simL.v,series:[]};sfx('start');
+  $('fbL').innerHTML='<b>Eksperimen dimulai…</b> Amati partikel putih: maju-mundur di sekitar tanda keseimbangannya.';});
+ $('btnLPause').addEventListener('click',()=>{simL.running=false;commitRun(simL);sfx('click');
+  $('fbL').innerHTML='Eksperimen dijeda. Data percobaan telah direkam di <b>Analisis Data</b>.';});
+ $('btnLReset').addEventListener('click',()=>{simL.running=false;simL.t=0;commitRun(simL);Object.assign(simL,{amp:60,f:1.5,v:3});uiL();sfx('click');
+  $('fbL').innerHTML='Eksperimen <b>direset</b> ke kondisi awal.';});
+ $('tgLVib').addEventListener('click',e=>{simL.vib=!simL.vib;e.currentTarget.classList.toggle('on',simL.vib);sfx('click');
+  $('fbL').innerHTML=simL.vib?'Panah <b>arah getaran (←→)</b> ditampilkan. Sejajar dengan rambatan!':'Panah arah getaran disembunyikan.';});
+ $('tgLProp').addEventListener('click',e=>{simL.prop=!simL.prop;e.currentTarget.classList.toggle('on',simL.prop);sfx('click');
+  $('fbL').innerHTML=simL.prop?'Panah <b>arah rambat (→→→)</b> ditampilkan.':'Panah arah rambat disembunyikan.';});
+ $('btnLZoom').addEventListener('click',()=>openZoom('L'));
+const cvL=$('cvL');
+cvL.addEventListener('pointermove',e=>{const r=cvL.getBoundingClientRect();simL.mx=e.clientX-r.left;simL.my=e.clientY-r.top;});
+cvL.addEventListener('pointerleave',()=>{simL.mx=null;$('tipL').style.display='none';});
+function drawSimL(){const cv=$('cvL');if(!fitCanvas(cv))return;const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight,mid=H*.5;bench(ctx,W,H);
+  const ppm=W/simL.L,lam=simL.v/simL.f,k=2*Math.PI/lam,om=2*Math.PI*simL.f,A=simL.amp/100*(W/simL.L)*0.28;
+  const N=54,X0=[],X=[];
+  for(let i=0;i<N;i++){const x0=i/(N-1)*simL.L;X0.push(x0);X.push((x0+A/ppm*Math.sin(k*x0-om*simL.t))*ppm);}
+  const gap0=W/(N-1);
+  if(simL.prop){chevrons(ctx,W*.36,W*.64,26,(simL.t*60)%26,'#f5a83c');
+    ctx.fillStyle='#f5a83c';ctx.font='700 10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('ARAH RAMBAT',W*.5,14);ctx.textAlign='left';}
+  let band=null;
+  if(simL.mx!=null){let best=0,bd=1e9;for(let i=1;i<N-1;i++){const d=Math.abs(X[i]-simL.mx);if(d<bd){bd=d;best=i;}}
+    const sp=X[best+1]-X[best-1];const ratio=sp/(2*gap0);
+    if(bd<44){if(ratio<0.72)band={i:best,type:'RAPATAN'};else if(ratio>1.28)band={i:best,type:'RENGGANGAN'};}}
+  if(band){let a=band.i,b=band.i;
+    while(a>1&&(X[a]-X[a-1])<(band.type==='RAPATAN'?gap0:gap0*1.1))a--;
+    while(b<N-2&&(X[b+1]-X[b])<(band.type==='RAPATAN'?gap0:gap0*1.1))b++;
+    ctx.fillStyle=band.type==='RAPATAN'?'rgba(245,168,60,.13)':'rgba(245,168,60,.07)';
+    ctx.fillRect(X[a]-14,30,X[b]-X[a]+28,H-70);
+    const tip=$('tipL'),wrap=cv.parentElement.getBoundingClientRect();
+    tip.style.display='block';
+    tip.style.left=clamp(simL.mx+14,0,wrap.width-260)+'px';tip.style.top=clamp(simL.my-70,0,wrap.height-90)+'px';
+    tip.querySelector('.tt').textContent=band.type;
+    tip.querySelector('.td').textContent=band.type==='RAPATAN'?'Daerah tempat partikel-partikel medium lebih berdekatan.':'Daerah tempat partikel-partikel medium lebih berjauhan.';}
+  for(let i=0;i<N;i++){const x=X[i];
+    const nx1=X[Math.max(0,i-1)],nx2=X[Math.min(N-1,i+1)];
+    const dens=clamp(1.6-(nx2-nx1)/(2*gap0),0,1.4);
+    const light=Math.round(120+dens*100);
+    ctx.strokeStyle=`rgb(${Math.round(light*.66)},${Math.round(light*.62)},${Math.round(light*.3)})`;
+    ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,mid-22);ctx.lineTo(x,mid+22);ctx.stroke();
+    if(i%6===0){ctx.strokeStyle='rgba(245,168,60,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,mid-22);ctx.lineTo(x-6,mid-28);ctx.moveTo(x,mid+22);ctx.lineTo(x-6,mid+28);ctx.stroke();}}
+  const oi=26,ox0=X0[oi]*ppm,ox=X[oi];
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.moveTo(ox0,mid-34);ctx.lineTo(ox0,mid+34);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(ox,mid,13,0,7);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox,mid,5.5,0,7);ctx.fill();
+  ctx.fillStyle='#93adb3';ctx.font='600 10px IBM Plex Mono';ctx.fillText('keseimbangan',ox0+6,mid+48);
+  if(simL.vib){arrow(ctx,ox+22,mid-40,ox+58,mid-40,'#fff');arrow(ctx,ox+58,mid-40,ox+22,mid-40,'rgba(255,255,255,.4)',1.6);
+    ctx.fillStyle='#fff';ctx.font='700 10px IBM Plex Mono';ctx.fillText('ARAH GETARAN',ox+20,mid-52);}}
+
+ $('btnLObs').addEventListener('click',()=>{const v=[$('oL1').value.trim(),$('oL2').value.trim(),$('oL3').value.trim()];
+  if(v.some(x=>!x)){toast('Isi ketiga pertanyaan observasi dulu, ya.','bad');sfx('wrong');return;}
+  state.obsL=v;save();markMilestone('eksp2');addXP(20,'eksp2','Eksperimen 02 selesai');sfx('done');
+  toast('Hasil pengamatan longitudinal tersimpan. Coba <b>Mode Perbandingan</b>!','ok');
+  setTimeout(()=>{if(curPage==='lab')setTab('c');},600);});
+
+/* ---------- PERBANDINGAN ---------- */
+let cmp={run:false,t:0};
+ $('btnBoth').addEventListener('click',()=>{cmp.run=true;markMilestone('banding');sfx('start');
+  document.querySelectorAll('#cmpT tbody tr').forEach((tr,i)=>{tr.classList.remove('rev');void tr.offsetWidth;tr.style.animationDelay=(i*.12)+'s';tr.classList.add('rev');});
+  toast('Kedua gelombang berjalan bersamaan — bandingkan arah getarannya!','ok');});
+ $('btnBothStop').addEventListener('click',()=>{cmp.run=false;sfx('click');});
+function drawCmp(){const t=cmp.t;
+  const a=$('cvCT');if(fitCanvas(a)){const ctx=a.getContext('2d'),W=a.clientWidth,H=a.clientHeight;bench(ctx,W,H);
+    ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(140,170,175,.4)';ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#35d8c9';ctx.lineWidth=2.5;ctx.beginPath();
+    for(let i=0;i<=90;i++){const u=i/90,x=u*W,y=H/2-(H*.3)*Math.sin(2*Math.PI*(u*2.2-t*.5));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    const ox=W*.4;arrow(ctx,ox-40,H/2+34,ox-40,H/2-40,'#fff');
+    arrow(ctx,W*.35,22,W*.62,22,'#35d8c9');ctx.fillStyle='#35d8c9';ctx.font='700 10px IBM Plex Mono';ctx.fillText('RAMBAT',W*.64,26);
+    ctx.fillStyle='#fff';ctx.fillText('GETARAN',ox-92,H/2+38);}
+  const b=$('cvCL');if(fitCanvas(b)){const ctx=b.getContext('2d'),W=b.clientWidth,H=b.clientHeight;bench(ctx,W,H);
+    const mid=H/2,n=40,gap=W/(n-1);
+    for(let i=0;i<n;i++){const x=14+i*gap+(W*.03)*Math.sin(2*Math.PI*((14+i*gap)/W*2.2-t*.5));
+      ctx.strokeStyle='#f5a83c';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,mid-16);ctx.lineTo(x,mid+16);ctx.stroke();}
+    const ox=W*.4;arrow(ctx,ox-46,mid-40,ox-10,mid-40,'#fff');arrow(ctx,ox-10,mid-40,ox-46,mid-40,'rgba(255,255,255,.4)',1.6);
+    arrow(ctx,W*.35,22,W*.62,22,'#f5a83c');ctx.fillStyle='#f5a83c';ctx.font='700 10px IBM Plex Mono';ctx.fillText('RAMBAT',W*.64,26);
+    ctx.fillStyle='#fff';ctx.fillText('GETARAN',ox-92,mid-52);}}
+
+/* ---------- ANALISIS ---------- */
+function renderAnalisis(){const has=state.runs.length>0;$('anaEmpty').style.display=has?'none':'block';$('anaWrap').style.display=has?'block':'none';
+  if(!has)return;
+  $('runsBody').innerHTML=state.runs.map((r,i)=>`<tr><td>${i+1}</td><td style="color:${r.type==='T'?'var(--cy)':'var(--am)'};font-weight:600">${r.type==='T'?'Transversal':'Longitudinal'}</td><td>${r.A} %</td><td>${r.f.toFixed(1)}</td><td>${r.lam.toFixed(2)}</td><td>${r.v.toFixed(2)}</td><td>${r.series[r.series.length-1]?.t.toFixed(1)||'0'} s</td></tr>`).join('');
+  drawChart();}
+let chartHover=null;
+ $('cvChart').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();chartHover={x:e.clientX-r.left,y:e.clientY-r.top};});
+ $('cvChart').addEventListener('pointerleave',()=>chartHover=null);
+function drawChart(){const cv=$('cvChart');if(!fitCanvas(cv))return;const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);
+  const mL=52,mR=14,mT=18,mB=32,iw=W-mL-mR,ih=H-mT-mB;
+  const sT=state.runs.filter(r=>r.type==='T').slice(-1)[0],sL=state.runs.filter(r=>r.type==='L').slice(-1)[0];
+  const tMax=Math.max(sT?~~(sT.series[sT.series.length-1]?.t||0):0,sL?~~(sL.series[sL.series.length-1]?.t||0):0,4);
+  ctx.strokeStyle='rgba(90,125,135,.35)';ctx.fillStyle='#5e7a82';ctx.font='10px IBM Plex Mono';
+  for(let i=0;i<=4;i++){const y=mT+ih*i/4;ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(W-mR,y);ctx.stroke();}
+  ctx.fillText('+1 m',10,mT+8);ctx.fillText('-1 m',10,mT+ih-2);
+  for(let s=0;s<=tMax;s+=Math.max(1,Math.round(tMax/8))){ctx.fillText(s+'s',mL+(s/tMax)*iw-8,H-10);}
+  const plot=(serie,c)=>{if(!serie)return;ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.beginPath();
+    serie.series.forEach((p,i)=>{const x=mL+(p.t/tMax)*iw,y=mT+ih/2-clamp(p.d,-1,1)*ih/2*.85;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();};
+  plot(sT,'#35d8c9');plot(sL,'#f5a83c');
+  if(chartHover){ctx.strokeStyle='rgba(255,255,255,.3)';ctx.setLineDash([3,4]);ctx.beginPath();
+    ctx.moveTo(chartHover.x,mT);ctx.lineTo(chartHover.x,mT+ih);ctx.stroke();ctx.setLineDash([]);
+    const t=clamp((chartHover.x-mL)/iw,0,1)*tMax;let txt=`t = ${t.toFixed(2)} s`;
+    [[sT,'#35d8c9'],[sL,'#f5a83c']].forEach(([s,c])=>{if(!s)return;let best=null;for(const p of s.series){if(p.t<=t)best=p;}if(best)txt+=`  ·  ${c==='#35d8c9'?'T':'L'}: ${(best.d*100).toFixed(0)} cm`;});
+    ctx.fillStyle='#93adb3';ctx.font='11px IBM Plex Mono';ctx.fillText(txt,mL+4,mT+12);}}
+['qa1','qa2','qa3','qa4','qa5'].forEach((id,i)=>{const el=$(id);el.value=state.ana[i]||'';
+  el.addEventListener('input',()=>{state.ana[i]=el.value;save();});});
+ $('btnAnaSave').addEventListener('click',()=>{if(state.ana.some(x=>x&&x.trim())){markMilestone('analisis');sfx('done');
+  toast('Analisis data tersimpan.','ok');}else{toast('Tulis jawaban analisismu terlebih dahulu.','bad');sfx('wrong');}});
+
+/* ---------- LKS ---------- */
+const ASPEK=['Arah getaran','Arah rambat','Hubungan arah','Pola gelombang','Contoh'];
+ $('lksTbl').innerHTML=ASPEK.map((a,i)=>`<tr><td>${i+1}</td><td>${a}</td>
+  <td><input data-k="t${i}" value="${state.lks.t[i]||''}" style="width:100%;min-width:120px;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:8px 10px" aria-label="Transversal ${a}"></td>
+  <td><input data-k="l${i}" value="${state.lks.l[i]||''}" style="width:100%;min-width:120px;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:8px 10px" aria-label="Longitudinal ${a}"></td></tr>`).join('');
+ $('lkHip').value=state.lks.hip;$('lkAna').value=state.lks.ana;$('lkSimp').value=state.lks.simp;
+document.querySelectorAll('#lksTbl input').forEach(inp=>inp.addEventListener('input',()=>{
+  const k=inp.dataset.k,i=+k.slice(1);if(k[0]==='t')state.lks.t[i]=inp.value;else state.lks.l[i]=inp.value;save();}));
+['lkHip','lkAna','lkSimp'].forEach(id=>$(id).addEventListener('input',()=>{state.lks[id.slice(2)]= $(id).value;save();}));
+ $('btnLksSave').addEventListener('click',()=>{save();
+  const filled=state.lks.hip.trim()&&state.lks.simp.trim()&&state.lks.t.every(x=>x&&x.trim())&&state.lks.l.every(x=>x&&x.trim());
+  if(filled){markMilestone('lks');addXP(20,'lks','LKS diselesaikan');sfx('done');toast('LKS tersimpan lengkap. Kerja hebat, Peneliti!','ok');}
+  else{markMilestone('lks');toast('LKS tersimpan (masih ada kolom kosong — lengkapi ya).','amber');}});
+ $('btnLksPrint').addEventListener('click',()=>{save();sfx('click');
+  const esc=s=>s?s.replace(/</g,'&lt;'):'<i>(kosong)</i>';
+  $('lksSheet').innerHTML=`<h1>LKS — MISI GELOMBANG</h1><p><b>Nama:</b> ${esc(state.ident.nama)} &nbsp; <b>Kelas:</b> ${esc(state.ident.kelas)} &nbsp; <b>Kelompok:</b> ${esc(state.ident.kel)}</p>
+   <p><b>B. Rumusan Masalah:</b> Bagaimana cara membedakan gelombang transversal dan longitudinal?</p>
+   <p><b>C. Hipotesis:</b> ${esc(state.lks.hip)}</p>
+   <p><b>D. Tabel Pengamatan</b></p><table><tr><th>No</th><th>Aspek</th><th>Transversal</th><th>Longitudinal</th></tr>
+   ${ASPEK.map((a,i)=>`<tr><td>${i+1}</td><td>${a}</td><td>${esc(state.lks.t[i])}</td><td>${esc(state.lks.l[i])}</td></tr>`).join('')}</table>
+   <p><b>E. Analisis:</b> ${esc(state.lks.ana)}</p><p><b>F. Kesimpulan:</b> ${esc(state.lks.simp)}</p>`;
+  document.body.classList.add('printing');window.print();
+  setTimeout(()=>document.body.classList.remove('printing'),400);});
+
+/* ---------- GALERI 3D ---------- */
+let G=null;
+const GALS=[['Tali transversal','tali'],['Pegas longitudinal','pegas'],['Model partikel','partikel'],['Gelombang bunyi','bunyi'],['Gelombang pada tali (kontinu)','tube']];
+function initGal(){markMilestone('galeri');$('galObjs').innerHTML=GALS.map((g,i)=>`<button class="btn toggle ${i===0?'on':''}" data-obj="${g[1]}" style="justify-content:flex-start">${g[0]}</button>`).join('');
+  if(G){G.resize();return;}
+  if(!window.THREE){$('arNote').textContent='Pustaka 3D gagal dimuat (perlu koneksi internet).';return;}
+  const cv=$('galCv');
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x081014);
+  scene.add(new THREE.HemisphereLight(0x9fd8d3,0x0a1a20,.9));
+  const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,6,4);scene.add(dl);
+  const cam=new THREE.PerspectiveCamera(50,2,.1,100);cam.position.set(0,2.6,7.5);
+  const ctr=new THREE.OrbitControls(cam,cv);ctr.enableDamping=true;ctr.target.set(0,0,0);
+  scene.add(new THREE.GridHelper(14,20,0x1d3a42,0x122229));
+  const grp=new THREE.Group();scene.add(grp);
+  const ropeP=new THREE.Group();const rp=[];const rpGeo=new THREE.SphereGeometry(.09,12,10);
+  for(let i=0;i<50;i++){const m=new THREE.Mesh(rpGeo,new THREE.MeshStandardMaterial({color:0x35d8c9,roughness:.4}));rp.push(m);ropeP.add(m);}
+  const curvePts=new Array(80).fill(0).map(()=>new THREE.Vector3());
+  const curve=new THREE.CatmullRomCurve3(curvePts);
+  const tubeMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0x35d8c9,roughness:.5}));
+  const spring=new THREE.Group();const rings=[];
+  for(let i=0;i<60;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.28,.05,8,22),new THREE.MeshStandardMaterial({color:0xf5a83c,roughness:.5}));
+    m.rotation.y=Math.PI/2;spring.add(m);rings.push(m);}
+  const pModel=new THREE.Group();
+  const big=new THREE.Mesh(new THREE.SphereGeometry(.42,24,20),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3}));pModel.add(big);
+  const trailGeo=new THREE.BufferGeometry().setFromPoints(new Array(120).fill(new THREE.Vector3()));
+  pModel.add(new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0x777f85,transparent:true,opacity:.6})));
+  const aVib=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0),1.6,0xffffff,0.35,.18);
+  const aProp=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(-2.4,1.4,0),2.4,0x35d8c9,0.35,.18);
+  pModel.add(aVib);pModel.add(aProp);
+  const snd=new THREE.Group();
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.7,1.2,1.2),new THREE.MeshStandardMaterial({color:0x2a4653}));
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.85,1,20),new THREE.MeshStandardMaterial({color:0x35d8c9,wireframe:true}));
+  cone.rotation.z=-Math.PI/2;cone.position.x=.8;snd.add(box,cone);
+  const pGeo=new THREE.BufferGeometry();const pN=420;const pPos=new Float32Array(pN*3);
+  pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+  snd.add(new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xf5a83c,size:.06})));
+  const airs=[];for(let i=0;i<pN;i++)airs.push({z:(Math.random()-.5)*3,y:(Math.random()-.5)*2.4,x0:1.6+Math.random()*8});
+  [ropeP,spring,pModel,snd].forEach(o=>{o.visible=false;grp.add(o);});
+  grp.add(tubeMesh);tubeMesh.visible=false;
+  G={renderer,scene,cam,ctr,grp,ropeP,rp,rings,spring,pModel,big,trailGeo,airs,pGeo,pPos,curve,tubeMesh,t:0,obj:'tali',mode:'partikel',aVib,aProp};
+  setObj('tali');setMode('partikel');
+  document.querySelectorAll('#galObjs [data-obj]').forEach(b=>b.addEventListener('click',()=>{setObj(b.dataset.obj);sfx('param');}));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);sfx('param');}));
+  $('btnCamReset').addEventListener('click',()=>{cam.position.set(0,2.6,7.5);ctr.target.set(0,0,0);sfx('click');});
+  if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-ar').then(ok=>{
+    if(ok){$('btnAR').disabled=false;$('arNote').textContent='Perangkat ini mendukung AR — letakkan gelombang di ruanganmu!';}
+    else arNo();}).catch(()=>arNo());}
+  else arNo();
+  function arNo(){$('arNote').textContent='AR tidak tersedia di perangkat ini — jelajahi mode 3D interaktif di samping.';}
+  $('btnAR').addEventListener('click',()=>{sfx('click');
+    if(!renderer.xr.enabled){navigator.xr.requestSession('immersive-ar',{optionalFeatures:['hit-test','local-floor']}).then(sess=>{
+      renderer.xr.enabled=true;renderer.xr.setSession(sess);
+      grp.position.set(0,0,-3);toast('Mode AR aktif — geser ponsel untuk melihat gelombang di ruanganmu.','ok');
+      sess.addEventListener('end',()=>{renderer.xr.enabled=false;grp.position.set(0,0,0);});
+    }).catch(()=>toast('Gagal memulai sesi AR.','bad'));}
+    else toast('AR sudah aktif.','amber');});
+  window.addEventListener('resize',()=>G&&G.resize());
+  G.resize=()=>{const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
+  G.resize();}
+function setObj(o){if(!G)return;G.obj=o;
+  document.querySelectorAll('#galObjs [data-obj]').forEach(b=>b.classList.toggle('on',b.dataset.obj===o));
+  G.ropeP.visible=o==='tali'&&G.mode!=='gelombang';
+  G.tubeMesh.visible=(o==='tali'&&G.mode==='gelombang')||o==='tube';
+  G.spring.visible=o==='pegas';G.pModel.visible=o==='partikel';G.aVib.visible=G.aProp.visible=false;
+  G.aVib.visible=G.aProp.visible=(o==='partikel'||o==='tali')&&G.mode==='arah';
+  if(o==='partikel'){G.ropeP.visible=false;G.tubeMesh.visible=false;}
+  if(o==='tali'&&G.mode==='arah'){G.ropeP.visible=true;G.tubeMesh.visible=false;}}
+function setMode(m){if(!G)return;G.mode=m;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  setObj(G.obj);}
+function galTick(dt){if(!G)return;G.t+=dt;const t=G.t;
+  G.ctr.update();
+  if(G.obj==='tali'){const A=1.1,lam=3,k=2*Math.PI/lam,om=2*Math.PI*.5;
+    G.rp.forEach((m,i)=>{const x=-5+10*i/(G.rp.length-1);m.position.set(x,A*Math.sin(k*x-om*t),0);});
+    for(let i=0;i<80;i++){const x=-5+10*i/79;G.curve.points[i].set(x,A*Math.sin(k*x-om*t),0);}
+    G.tubeMesh.geometry.dispose();G.tubeMesh.geometry=new THREE.TubeGeometry(G.curve,96,.05,8,false);}
+  if(G.obj==='pegas'){const lam=3,k=2*Math.PI/lam,om=2*Math.PI*.5,A=.9;
+    G.rings.forEach((m,i)=>{const x0=-5+10*i/(G.rings.length-1);m.position.x=x0+A*Math.sin(k*x0-om*t);});}
+  else if(G.obj==='partikel'){const om=2*Math.PI*.8;
+    G.big.position.set(0,Math.sin(om*t)*1.1,0);G.aVib.position.set(0,-1.6,0);
+    const pos=G.trailGeo.attributes.position;
+    for(let i=0;i<pos.count-1;i++)pos.setXYZ(i,pos.getX(i+1),pos.getY(i+1),pos.getZ(i+1));
+    pos.setXYZ(pos.count-1,G.big.position.x,G.big.position.y,G.big.position.z);pos.needsUpdate=true;}
+  else if(G.obj==='bunyi'){const lam=2.2,k=2*Math.PI/lam,om=2*Math.PI*.7,A=.5;
+    for(let i=0;i<G.airs.length;i++){const a=G.airs[i];G.pPos[i*3]=a.x0+A*Math.sin(k*(a.x0-1.6)-om*t);G.pPos[i*3+1]=a.y;G.pPos[i*3+2]=a.z;}
+    G.pGeo.attributes.position.needsUpdate=true;}
+  G.renderer.render(G.scene,G.cam);}
+
+/* ---------- TANTANGAN ---------- */
+const CH=[
+ {kind:'rope',ans:'T',why:'Partikel talinya hanya bergerak naik–turun sementara pola gelombangnya merambat ke kanan. Getaran ⟂ rambat → transversal.'},
+ {kind:'slinky',ans:'L',why:'Kumparan pegas bergerak maju–mundur (sejajar) dan membentuk deretan rapatan–renggangan yang merambat ke kanan → longitudinal.'},
+ {kind:'columns',ans:'T',why:'Setiap kolom partikel hanya bergoyang naik–turun, tetapi bentuk gelombang berjalan ke kanan → transversal.'},
+ {kind:'single',ans:'L',why:'Partikel besar bergetar searah (maju–mundur) dengan perambatan pola rapatan di sekitarnya → longitudinal.'},
+ {kind:'down',ans:'T',why:'Trik detektif! Rambatnya ke bawah, tetapi partikel bergetar ke kiri–kanan. Arah getaran tetap tegak lurus arah rambat → transversal.'},
+ {kind:'pulse',ans:'L',why:'Dorongan pada pegas menghasilkan pulsa rapatan yang berjalan sepanjang pegas — getaran sejajar rambat → longitudinal.'},
+ {kind:'ropeHint',ans:'T',why:'Panah bantu menunjukkan getaran naik–turun dan rambat ke kanan. Tegak lurus → transversal.'},
+ {kind:'speaker',ans:'L',why:'Partikel udara di depan sumber bunyi berosilasi maju–mundur searah perambatan bunyi → longitudinal.'}];
+let ch={idx:0,score:0,tries:0,streak:0,active:false,t:0,answered:false};
+ $('chStart').addEventListener('click',()=>{ch={idx:0,score:0,tries:0,streak:0,active:true,t:0,answered:false};
+  $('chIntro').style.display='none';$('chDone').style.display='none';$('chMain').style.display='block';
+  updCh();sfx('start');});
+ $('chAgain').addEventListener('click',()=>$('chStart').click());
+function updCh(){$('chNo').innerHTML='&nbsp;'+(ch.idx+1)+'/8';$('chScore').innerHTML='&nbsp;'+ch.score;
+  $('chStreak').innerHTML='&nbsp;'+ch.streak;$('chNext').disabled=true;
+  $('chFb').textContent='Perhatikan arah gerak partikel versus arah merambatnya pola…';
+  $('chBtnT').disabled=false;$('chBtnL').disabled=false;}
+function chAnswer(a){if(!ch.active||ch.answered)return;const c=CH[ch.idx];sfx('click');
+  if(a===c.ans){ch.answered=true;const gain=ch.tries===0?10:0;ch.score+=gain;ch.streak++;
+    sfx('correct');$('chFb').innerHTML=`<span style="color:var(--ok)">&#10003; Benar! ${gain?'+'+gain+' poin. ':''}</span>${c.why}`;
+    $('chNext').disabled=false;$('chBtnT').disabled=true;$('chBtnL').disabled=true;
+    toast(ch.streak>=3?`Streak ${ch.streak} beruntung! Terus teliti, Detektif.`:'Tepat! Amati kembali arah getarannya.','ok');}
+  else{ch.tries++;ch.streak=0;sfx('wrong');
+    $('chFb').innerHTML='<span style="color:var(--bad)">&#10007; Belum tepat.</span> Perhatikan hubungan antara arah getaran dan arah rambat. Coba sekali lagi!';
+    toast('Belum tepat. Perhatikan hubungan arah getaran dan arah rambat.','bad');}
+  $('chScore').innerHTML='&nbsp;'+ch.score;$('chStreak').innerHTML='&nbsp;'+ch.streak;}
+ $('chBtnT').addEventListener('click',()=>chAnswer('T'));
+ $('chBtnL').addEventListener('click',()=>chAnswer('L'));
+ $('chNext').addEventListener('click',()=>{sfx('click');ch.idx++;ch.tries=0;ch.answered=false;
+  if(ch.idx>=CH.length){ch.active=false;$('chMain').style.display='none';$('chDone').style.display='block';
+    $('chFinal').textContent=ch.score;state.ch.best=Math.max(state.ch.best,ch.score);state.ch.done=true;save();
+    markMilestone('tantangan');addXP(20,'tantangan','Tantangan Detektif selesai');sfx('done');toast('Lencana <b>DETEKTIF GELOMBANG</b> diperoleh!','amber');}
+  else updCh();});
+function drawCh(dt){const cv=$('chCv');if(!fitCanvas(cv))return;const ctx=cv.getContext('2d');
+  const W=cv.clientWidth,H=cv.clientHeight,t=ch.t+=dt;const c=CH[Math.min(ch.idx,7)];bench(ctx,W,H);
+  const mid=H*.55;
+  if(c.kind==='rope'||c.kind==='ropeHint'){
+    ctx.strokeStyle='#9adcff';ctx.lineWidth=2.4;ctx.beginPath();
+    for(let i=0;i<=120;i++){const u=i/120,x=u*W,y=mid-(H*.24)*Math.sin(2*Math.PI*(u*2.2-t*.45));
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    if(c.kind==='ropeHint'){arrow(ctx,W*.3,mid+40,W*.3,mid-46,'#fff');arrow(ctx,W*.5,26,W*.72,26,'#35d8c9');}}
+  if(c.kind==='slinky'){const n=50;for(let i=0;i<n;i++){const u=i/(n-1),x0=14+u*(W-28);
+    const x=x0+(W*.03)*Math.sin(2*Math.PI*(u*2.2-t*.45));ctx.strokeStyle='#ffd08a';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(x,mid-20);ctx.lineTo(x,mid+20);ctx.stroke();}}
+  if(c.kind==='pulse'){const n=46;for(let i=0;i<n;i++){const u=i/(n-1),x0=14+u*(W-28);
+    const ph=((u*2.2-t*.5)%1+1)%1;const x=x0+34*Math.exp(-Math.pow((ph-.5)*5,2))*Math.sin(6*(ph-.5));
+    ctx.strokeStyle='#ffd08a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,mid-20);ctx.lineTo(x,mid+20);ctx.stroke();}}
+  if(c.kind==='columns'){for(let cN=0;cN<16;cN++){const u=cN/15,x=20+u*(W-40);
+    const y=mid-(H*.2)*Math.sin(2*Math.PI*(u*2.2-t*.45));
+    ctx.fillStyle='rgba(154,220,255,.8)';for(let j=0;j<3;j++)ctx.fillRect(x-2,y-18+j*12,4,8);}}
+  if(c.kind==='single'){const x=W*.5+40*Math.sin(2*Math.PI*.8*t);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,mid,11,0,7);ctx.fill();
+    for(let i=0;i<26;i++){const u=i/25,x0=20+u*(W-40);
+      const px=x0+30*Math.sin(2*Math.PI*(u*2-t*.4));ctx.fillStyle='rgba(255,208,138,.75)';ctx.fillRect(px-2,mid-6+((i%3)-1)*14,4,4);}}
+  if(c.kind==='down'){for(let r=0;r<9;r++){const v=r/8,y=30+v*(H-60);
+    const off=(H*.16)*Math.sin(2*Math.PI*(v*2.2-t*.45));
+    ctx.fillStyle='rgba(154,220,255,.85)';ctx.fillRect(W*.5+off-3,y-3,6,6);}}
+  if(c.kind==='speaker'){ctx.fillStyle='#2a4653';ctx.fillRect(20,mid-40,26,80);
+    ctx.strokeStyle='#35d8c9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(46,mid-34);ctx.lineTo(70,mid-52);ctx.lineTo(70,mid+52);ctx.lineTo(46,mid+34);ctx.closePath();ctx.stroke();
+    for(let i=0;i<40;i++){const u=i/39,x0=90+u*(W-110);
+      const px=x0+26*Math.sin(2*Math.PI*(u*2.4-t*.6));ctx.fillStyle='rgba(245,168,60,.8)';ctx.fillRect(px-2,mid-30+((i*7)%60),4,4);}}
+  ctx.fillStyle='#5e7a82';ctx.font='600 10px IBM Plex Mono';ctx.fillText('REKAMAN ANONIM — identitas gelombang: ???',12,H-12);}
+
+/* ---------- EVALUASI ---------- */
+const QUIZ=[
+ {t:'pg',q:'Gelombang adalah…',o:['arus udara yang berpindah tempat','getaran yang merambat dan membawa energi','aliran listrik dalam penghantar','perpindahan partikel medium dari kiri ke kanan'],a:1},
+ {t:'pg',q:'Yang dipindahkan gelombang dari satu tempat ke tempat lain adalah…',o:['partikel mediumnya','energinya','mediumnya','massa benda'],a:1},
+ {t:'pg',q:'Pada gelombang transversal, arah getaran partikel…',o:['sejajar dengan arah rambat','berlawanan dengan arah rambat','tegak lurus terhadap arah rambat','sama dengan arah rambat'],a:2},
+ {t:'pg',q:'Daerah pada pegas yang partikel-partikelnya saling berdekatan disebut…',o:['puncak','lembah','renggangan','rapatan'],a:3},
+ {t:'pg',q:'Titik tertinggi pada gelombang transversal disebut…',o:['puncak','lembah','simpul','rapatan'],a:0},
+ {t:'pg',q:'Contoh gelombang longitudinal adalah…',o:['gelombang pada tali yang digetarkan','gelombang bunyi yang merambat di udara','riak lingkaran pada permukaan air tenang','gelombang pada seluncur mainan'],a:1},
+ {t:'pg',q:'Pada gelombang longitudinal, arah getaran partikel…',o:['tegak lurus arah rambat','sejajar dengan arah rambat','selalu ke atas','selalu melingkar'],a:1},
+ {t:'bs',q:'Pernyataan: Partikel medium ikut berpindah tempat secara permanen bersama gelombang.',a:false},
+ {t:'bs',q:'Pernyataan: Gelombang transversal memiliki puncak dan lembah.',a:true},
+ {t:'bs',q:'Pernyataan: Tali gitar yang dipetik menghasilkan gelombang longitudinal pada talinya.',a:false},
+ {t:'match',q:'Cocokkan istilah dengan pengertiannya!',pairs:[['Puncak','titik tertinggi gelombang'],['Lembah','titik terendah gelombang'],['Rapatan','daerah partikel berdekatan']],opts:['titik tertinggi gelombang','titik terendah gelombang','daerah partikel berdekatan']},
+ {t:'match',q:'Cocokkan contoh dengan jenis gelombangnya!',pairs:[['Bunyi di udara','longitudinal'],['Tali yang digetarkan','transversal'],['Slinky yang didorong','longitudinal']],opts:['longitudinal','transversal','tidak termasuk gelombang']},
+ {t:'match',q:'Cocokkan jenis gelombang dengan hubungan arahnya!',pairs:[['Transversal','getaran ⟂ rambat'],['Longitudinal','getaran ∥ rambat'],['Renggangan','partikel berjauhan']],opts:['getaran ⟂ rambat','getaran ∥ rambat','partikel berjauhan']},
+ {t:'anim',kind:'rope',q:'Perhatikan animasi di atas. Gelombang pada rekaman ini termasuk jenis…',o:['longitudinal, karena ada rapatan','transversal, karena getaran tegak lurus rambat','longitudinal, karena partikel berpindah','transversal, karena partikel berpindah ke kanan'],a:1},
+ {t:'anim',kind:'single',q:'Perhatikan animasi di atas. Partikel bergetar maju-mundur searah rambat. Gelombang ini termasuk…',o:['transversal','longitudinal','gabungan keduanya','bukan gelombang'],a:1}];
+let ev={i:0,ans:new Array(QUIZ.length).fill(null)};
+const EV_LABEL={pg:'PILIHAN GANDA',bs:'BENAR / SALAH',match:'MENCOCOKKAN',anim:'ANALISIS ANIMASI'};
+function evAnswered(i){const q=QUIZ[i],a=ev.ans[i];if(a==null)return false;
+  return q.t==='match'?Object.values(a).every(v=>v!=null):true;}
+function renderEv(){if(state.ev.done&&state.ev.score!=null){showEvResult(state.ev.score);return;}
+  $('evResult').style.display='none';$('evPanel').style.display='block';
+  const q=QUIZ[ev.i];let html=`<div class="eyebrow" style="margin-bottom:6px">SOAL ${ev.i+1} DARI ${QUIZ.length} · ${EV_LABEL[q.t]}</div><p style="font-weight:600;font-size:1.05rem;margin-bottom:16px">${q.q}</p>`;
+  if(q.t==='pg'||q.t==='anim'){
+    if(q.t==='anim')html+=`<canvas id="evAnim" class="sim" style="height:210px;margin-bottom:16px"></canvas>`;
+    html+=q.o.map((o,j)=>`<button class="opt ${ev.ans[ev.i]===j?'sel':''}" data-oi="${j}"><span class="abc">${'ABCD'[j]}</span>${o}</button>`).join('');}
+  else if(q.t==='bs'){html+=['BENAR','SALAH'].map((o,j)=>`<button class="opt ${ev.ans[ev.i]===(j===0)?'sel':''}" data-oi="${j===0}"><span class="abc">${j===0?'B':'S'}</span>Pernyataan ini <b>${o}</b></button>`).join('');}
+  else{const a=ev.ans[ev.i]||{};html+=`<div class="tbl-scroll"><table><tr><th>Pernyataan</th><th>Pasangan yang benar</th></tr>
+    ${q.pairs.map((p,j)=>`<tr><td>${p[0]}</td><td><select data-mi="${j}" aria-label="pasangan untuk ${p[0]}"><option value="">— pilih —</option>
+    ${q.opts.map((o,k)=>`<option value="${k}" ${+a[j]===k?'selected':''}>${o}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`;}
+  $('evBody').innerHTML=html;
+  $('evProg').textContent=`SOAL ${ev.i+1}/${QUIZ.length}`;
+  $('evBar').style.width=(ev.ans.filter((x,i)=>evAnswered(i)).length/QUIZ.length*100)+'%';
+  $('evNext').innerHTML=(ev.i===QUIZ.length-1?'LIHAT HASIL':'LANJUT')+ (ev.i===QUIZ.length-1?'':' <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>');
+  $('evPrev').disabled=ev.i===0;
+  $('evBody').querySelectorAll('[data-oi]').forEach(b=>b.addEventListener('click',()=>{
+    ev.ans[ev.i]=b.dataset.oi==='true'?true:(b.dataset.oi==='false'?false:+b.dataset.oi);sfx('param');renderEv();}));
+  $('evBody').querySelectorAll('[data-mi]').forEach(s=>s.addEventListener('change',()=>{
+    const a=ev.ans[ev.i]||{};a[+s.dataset.mi]=+s.value;ev.ans[ev.i]=a;sfx('param');}));
+  if(q.t==='anim')requestAnimationFrame(()=>drawEvAnim(0));}
+ $('evPrev').addEventListener('click',()=>{if(ev.i>0){ev.i--;sfx('click');renderEv();}});
+ $('evNext').addEventListener('click',()=>{if(!evAnswered(ev.i)){toast('Jawab dulu soal ini, ya.','bad');sfx('wrong');return;}
+  if(ev.i<QUIZ.length-1){ev.i++;sfx('click');renderEv();}
+  else{const unanswered=ev.ans.some((x,i)=>!evAnswered(i));if(unanswered){toast('Masih ada soal yang belum terjawab.','bad');return;}
+    let pts=0;QUIZ.forEach((q,i)=>{const a=ev.ans[i];
+      if(q.t==='match'){q.pairs.forEach((p,j)=>{if(+a[j]===q.opts.indexOf(p[1]))pts++;});}
+      else if(a===q.a)pts++;});
+    const total=21;const score=Math.round(pts/total*100);
+    state.ev={score,done:true};save();showEvResult(score);}});
+function showEvResult(score){$('evPanel').style.display='none';const r=$('evResult');r.style.display='block';
+  markMilestone('evaluasi');addXP(20,'evaluasi','Evaluasi selesai');
+  let cat,cl;
+  if(score>=90){cat='MASTER PENELITI GELOMBANG';cl='var(--am)';}
+  else if(score>=80){cat='PENELITI UNGGUL';cl='var(--am)';}
+  else if(score>=70){cat='PENELITI BERKEMBANG';cl='var(--cy)';}
+  else{cat='ULANGI MISI';cl='var(--bad)';}
+  if(score>=70)sfx('done');
+  r.innerHTML=`<div style="text-align:center"><div class="hint">SKOR EVALUASI</div>
+   <div class="bigscore" style="color:${cl}">${score}<span style="font-size:1.2rem;color:var(--muted)"> / 100</span></div>
+   <div class="badge" style="margin:18px auto"><svg class="ic" viewBox="0 0 24 24">${score>=90?'<circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/>':'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'}</svg>${cat}</div>
+   <div class="btnrow" style="justify-content:center">
+     <button class="btn" id="evRetry"><svg class="ic" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>COBA LAGI</button>
+     <button class="btn primary" id="evLearn"><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>PELAJARI KEMBALI</button>
+     <button class="btn amber" data-go="hasil">LIHAT HASIL BELAJAR</button></div></div>`;
+  $('evRetry').addEventListener('click',()=>{ev={i:0,ans:new Array(QUIZ.length).fill(null)};state.ev={score:null,done:false};save();sfx('click');renderEv();});
+  $('evLearn').addEventListener('click',()=>go('materi'));
+  renderHasil();}
+let evT=0;
+function drawEvAnim(dt){const cv=$('evAnim');if(!cv||!fitCanvas(cv))return;evT+=dt;
+  const ctx=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,mid=H*.55;bench(ctx,W,H);
+  const q=QUIZ[ev.i];if(!q||q.t!=='anim')return;
+  ctx.fillStyle='#5e7a82';ctx.font='600 10px IBM Plex Mono';
+  ctx.fillText('ANIMASI PERCOBAAN — amati arah gerak partikel putih',12,H-12);
+  if(q.kind==='rope'){
+    ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(140,170,175,.4)';ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#9adcff';ctx.lineWidth=2.4;ctx.beginPath();
+    for(let i=0;i<=100;i++){const u=i/100,x=u*W,y=mid-(H*.24)*Math.sin(2*Math.PI*(u*2.2-evT*.45));
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    const u0=.42,A=H*.24;
+    const ox=u0*W,oy=mid-A*Math.sin(2*Math.PI*(u0*2.2-evT*.45));
+    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();
+    for(let i=0;i<=34;i++){const tt=evT-(34-i)*.05;const y=mid-A*Math.sin(2*Math.PI*(u0*2.2-tt));
+      const x=ox-(34-i)*3;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(ox,mid-6);ctx.lineTo(ox,mid+6);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox,oy,7,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(ox,oy,11,0,7);ctx.stroke();}
+  else{
+    const x=W*.5+44*Math.sin(2*Math.PI*.8*evT);
+    ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(W*.5,mid-32);ctx.lineTo(W*.5,mid+32);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,208,138,.7)';
+    for(let i=0;i<24;i++){const u=i/23,x0=20+u*(W-40);
+      const px=x0+28*Math.sin(2*Math.PI*(u*2-evT*.4));ctx.fillRect(px-2,mid-24+((i*5)%48),4,4);}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,mid,11,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(x,mid,16,0,7);ctx.stroke();}}
+
+/* ---------- HASIL ---------- */
+ $('reflInp').value=state.refl;
+ $('btnRefl').addEventListener('click',()=>{state.refl=$('reflInp').value;save();sfx('done');toast('Refleksi tersimpan.','ok');});
+function renderHasil(){$('hsNama').textContent=state.ident.nama||'—';$('hsKelas').textContent=state.ident.kelas||'—';
+  const p=progress();$('hsBar').style.width=p+'%';$('hsPct').textContent=p+'% · PROGRES LABORATORIUM';
+  const names={materi:'Materi',eksp1:'Eksperimen 1',eksp2:'Eksperimen 2',analisis:'Analisis',lks:'LKS',tantangan:'Tantangan',evaluasi:'Evaluasi'};
+  document.querySelectorAll('#cekList li').forEach(li=>{const k=li.dataset.k,ok=!!state.mile[k];
+    li.classList.toggle('done',ok);li.innerHTML=`${ic(ok?'check':'info',16)} ${names[k]}`;});
+  $('hsSkor').textContent=state.ev.done?state.ev.score:'—';
+  $('hsSkor').style.color=state.ev.done?(state.ev.score>=70?'var(--ok)':'var(--bad)'):'var(--muted)';
+  $('hsKategori').textContent=state.ev.done?`kategori: ${state.ev.score>=90?'MASTER PENELITI GELOMBANG':state.ev.score>=80?'PENELITI UNGGUL':state.ev.score>=70?'PENELITI BERKEMBANG':'ULANGI MISI'}`:'belum mengikuti evaluasi';
+  const all=p>=100;
+  $('hsStatus').textContent=all?'MISI SELESAI':'MISI BERJALAN';
+  $('hsStatus').style.color=all?'var(--ok)':'var(--am)';
+  let b='';
+  if(state.ch.done)b+=`<div class="badge"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>DETEKTIF GELOMBANG</div>`;
+  if(state.ev.done&&state.ev.score>=80)b+=`<div class="badge"><svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${state.ev.score>=90?'MASTER PENELITI':'PENELITI UNGGUL'}</div>`;
+  $('hsBadges').innerHTML=b||'<span class="hint">Selesaikan tantangan & evaluasi untuk mengumpulkan lencana.</span>';}
+ $('btnHapus').addEventListener('click',()=>{sfx('click');
+  confirmModal('HAPUS SEMUA DATA','<p>Seluruh data (identitas, jawaban, LKS, skor, dan progres) akan dihapus permanen dari perangkat ini. LKS-mu juga akan ikut terhapus.<br><br>Yakin ingin melakukannya?</p>','YA, HAPUS SEMUA',()=>{
+    localStorage.removeItem('misiGelombang');location.reload();});});
+
+/* ---------- PENGEMBANG: fallback foto ---------- */
+ $('devImg').addEventListener('error',()=>{
+  $('devAvatar').classList.add('err');
+  $('devNote').innerHTML='Foto tidak dapat dimuat dari tautan (mungkin kedaluwarsa). Letakkan berkas foto dengan nama <b>foto-pengembang.jpg</b> di folder yang sama dengan file HTML ini, lalu ganti alamat gambar pada kode (cari <b>foto-pengembang</b>) — foto akan tampil permanen tanpa internet.';});
+ $('devImg').addEventListener('load',()=>{ if($('devImg').naturalWidth>0)$('devAvatar').classList.remove('err'); });
+
+/* ---------- LOOP UTAMA ---------- */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  try{
+    if(!$('pgLanding').classList.contains('hidden'))drawHero(dt);
+    if($('shell').style.display!=='none'){
+      if(curPage==='beranda')drawBr(dt);
+      if(curPage==='materi')drawMat(dt);
+      if(curPage==='lab'){
+        if(labTab==='t'){if(simT.running){simT.t+=dt;
+            if(simT.cur&&simT.t-simT.lastSamp>.12){simT.lastSamp=simT.t;simT.cur.series.push({t:+simT.t.toFixed(2),d:simTDisp()});}}
+          drawSimT();}
+        else if(labTab==='l'){if(simL.running){simL.t+=dt;
+            if(simL.cur&&simL.t-simL.lastSamp>.12){simL.lastSamp=simL.t;simL.cur.series.push({t:+simL.t.toFixed(2),d:simLDisp()});}}
+          drawSimL();}
+        else{if(cmp.run)cmp.t+=dt;drawCmp();}}
+      if(curPage==='analisis'&&state.runs.length)drawChart();
+      if(curPage==='galeri'&&G)galTick(dt);
+      if(curPage==='tantangan'&&ch.active)drawCh(dt);
+      if(curPage==='evaluasi'&&!state.ev.done)drawEvAnim(dt);
+      swTick();}
+    if(modalZoom)drawZoom(dt);
+  }catch(e){/* jaga agar loop tetap hidup */}
+  requestAnimationFrame(loop);}
+window.addEventListener('resize',()=>{if(curPage==='analisis'&&state.runs.length)drawChart();});
+uiT();uiL();uiRuler();
+if(state.ident.nama){$('pgLanding').classList.add('hidden');enterShell();go(curPage);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
